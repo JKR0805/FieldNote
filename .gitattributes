@@ -1,0 +1,2 @@
+# Gold-set files are hashed (data/gold/holdout.sha256); never convert their line endings.
+data/gold/** -text

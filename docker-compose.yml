@@ -1,0 +1,22 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+  api:
+    build: .
+    depends_on:
+      - qdrant
+    environment:
+      FIELDNOTE_QDRANT_URL: http://qdrant:6333
+      FIELDNOTE_DATA: /app/data
+      FIELDNOTE_GEN_MODEL: ${FIELDNOTE_GEN_MODEL:-}
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    command: ["fieldnote", "serve", "--host", "0.0.0.0", "--port", "8000"]
+volumes:
+  qdrant_storage:

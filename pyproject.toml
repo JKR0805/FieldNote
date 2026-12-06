@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fieldnote"
+version = "0.1.0"
+description = "Multimodal technical knowledge assistant"
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic>=2", "typer", "pyyaml", "numpy", "pillow", "pymupdf", "httpx",
+  "rank-bm25", "qdrant-client", "fastapi", "uvicorn",
+]
+
+[project.optional-dependencies]
+# Pins matter: sentence-transformers>=6 forces transformers>=5, which breaks colpali-engine/peft;
+# colpali-engine==0.3.12 is the version the PoC validated (checkpoint needs >0.3.4, and >=0.3.13
+# drops the query prefix). Install the CUDA build of torch separately (e.g. 2.7.1+cu128).
+models = ["docling", "sentence-transformers==5.0.0", "litellm", "huggingface-hub<1.0"]
+visual = [
+  "torch==2.7.1", "transformers==4.53.3", "colpali-engine==0.3.12", "peft==0.16.0",
+  "huggingface-hub<1.0",
+]
+# Path dependency: pip install -e ../4_EvalForge (needed for `fieldnote eval retrieval`).
+retrieval = ["evalforge"]
+dev = ["pytest", "ruff", "mypy"]
+
+[project.scripts]
+fieldnote = "fieldnote.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["pymupdf", "pymupdf.*", "fitz"]
+follow_imports = "skip"
+ignore_missing_imports = true
+disallow_untyped_calls = false
+
+[[tool.mypy.overrides]]
+module = ["rank_bm25", "evalforge", "docling", "docling.*", "sentence_transformers", "torch", "transformers", "colpali_engine", "colpali_engine.*", "litellm"]
+ignore_missing_imports = true
