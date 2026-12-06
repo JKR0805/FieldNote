@@ -1,0 +1,240 @@
+"""Command line interface."""
+
+import json
+from pathlib import Path
+from typing import Annotated, Literal
+
+import typer
+
+from fieldnote import paths
+
+app = typer.Typer(no_args_is_help=True, add_completion=False)
+index_app = typer.Typer(no_args_is_help=True, help="Build indexes.")
+eval_app = typer.Typer(no_args_is_help=True, help="Run evaluations.")
+app.add_typer(index_app, name="index")
+app.add_typer(eval_app, name="eval")
+
+Manifest = Annotated[Path, typer.Option(help="Corpus manifest CSV.")]
+
+
+@app.command()
+def fetch(manifest: Manifest = Path("CORPUS_MANIFEST.csv")) -> None:
+    """Download manifest PDFs and verify their SHA-256."""
+    from fieldnote.ingest.fetch import fetch_all, load_manifest
+
+    for r in fetch_all(load_manifest(manifest), paths.pdfs_dir()):
+        typer.echo(f"{r.doc_id}: {r.status} {r.error}".rstrip())
+
+
+@app.command()
+def ingest(
+    manifest: Manifest = Path("CORPUS_MANIFEST.csv"),
+    parser: Literal["pymupdf", "docling"] = "pymupdf",
+    chunking: Literal["layout", "fixed"] = "layout",
+    dpi: int = 150,
+) -> None:
+    """Parse, render and chunk every manifest document."""
+    from fieldnote.ingest.pipeline import ingest as run
+
+    report = run(manifest, parser, dpi, chunking)
+    for d in report.docs:
+        typer.echo(d.model_dump_json())
+    if any(d.status == "failed" for d in report.docs):
+        raise typer.Exit(1)
+
+
+@index_app.command("text")
+def index_text(
+    chunking: Literal["layout", "fixed"] = "layout",
+    skip_dense: Annotated[bool, typer.Option(help="Build BM25 only (no model download).")] = False,
+) -> None:
+    """Build the BM25 and dense text indexes."""
+    from fieldnote.index.bm25 import BM25Index
+    from fieldnote.runtime import local_qdrant
+    from fieldnote.store import load_disk_store
+
+    chunks = load_disk_store(paths.parsed_dir(), chunking).all_chunks()
+    paths.index_dir().mkdir(parents=True, exist_ok=True)
+    BM25Index.build(chunks).save(paths.index_dir() / "bm25.pkl")
+    typer.echo(f"bm25: {len(chunks)} chunks")
+    if not skip_dense:
+        from fieldnote.index.dense import DenseIndex, SentenceTransformerEncoder
+
+        DenseIndex(local_qdrant(), SentenceTransformerEncoder()).build(chunks)
+        typer.echo("dense: built")
+
+
+@index_app.command("captions")
+def index_captions(chunking: Literal["layout", "fixed"] = "layout") -> None:
+    """Generate captions for figures and tables, then index them."""
+    from fieldnote.answer.provider import LiteLLMProvider
+    from fieldnote.index.captions import CaptionIndex, generate_captions
+    from fieldnote.index.dense import SentenceTransformerEncoder
+    from fieldnote.runtime import local_qdrant
+    from fieldnote.schema import Block
+    from fieldnote.settings import load_settings
+    from fieldnote.store import load_disk_store
+
+    store = load_disk_store(paths.parsed_dir(), chunking)
+    blocks = [
+        Block.model_validate_json(x)
+        for f in sorted(paths.parsed_dir().glob("*/blocks.jsonl"))
+        for x in f.read_text("utf-8").splitlines()
+        if x.strip()
+    ]
+    caps = generate_captions(
+        store.all_pages(),
+        blocks,
+        LiteLLMProvider(load_settings().caption_model),
+        paths.index_dir() / "captions.jsonl",
+        paths.pages_dir(),
+    )
+    CaptionIndex(local_qdrant(), SentenceTransformerEncoder()).build_captions(caps, blocks)
+    typer.echo(f"captions: {len(caps)}")
+
+
+@index_app.command("visual-export")
+def visual_export(out: Annotated[Path, typer.Option(help="Output directory.")]) -> None:
+    """Encode page images to vector files (run on a GPU machine)."""
+    from fieldnote.index.visual import ColQwenEncoder, export_vectors
+    from fieldnote.store import load_disk_store
+
+    pages = load_disk_store(paths.parsed_dir()).all_pages()
+    export_vectors(pages, ColQwenEncoder(), out, paths.pages_dir())
+
+
+@index_app.command("visual-load")
+def visual_load(directory: Path) -> None:
+    """Load exported vectors into the local visual collection."""
+    from fieldnote.index.visual import ColQwenEncoder, VisualIndex
+    from fieldnote.runtime import local_qdrant
+
+    n = VisualIndex(local_qdrant(), ColQwenEncoder(device="cpu")).load_exported(directory)
+    typer.echo(f"visual: {n} units")
+
+
+@eval_app.command("seal-holdout")
+def eval_seal_holdout() -> None:
+    """Validate data/gold/questions_holdout.jsonl and record its hash (one-way)."""
+    from fieldnote.errors import GoldSetError
+    from fieldnote.eval.holdout import seal_holdout
+
+    try:
+        digest = seal_holdout(paths.gold_dir())
+    except GoldSetError as e:
+        typer.echo(str(e), err=True)
+        raise typer.Exit(2) from None
+    typer.echo(f"sealed: sha256 {digest}")
+
+
+@eval_app.command("retrieval")
+def eval_retrieval(
+    config: Path,
+    split: str = "dev",
+    runs: Annotated[Path, typer.Option(help="EvalForge run store.")] = Path("runs"),
+    allow_repeat: Annotated[
+        bool, typer.Option(help="Allow a second holdout pass for this config (logged).")
+    ] = False,
+) -> None:
+    """Retrieval evaluation as an EvalForge run record (requires evalforge).
+
+    The holdout split loads only from the sealed file, one pass per configuration.
+    """
+    try:
+        import evalforge  # noqa: F401
+    except ImportError:
+        typer.echo("evalforge is not installed; retrieval evaluation is unavailable.", err=True)
+        raise typer.Exit(2) from None
+    from fieldnote.eval.goldset import load_goldset
+    from fieldnote.eval.retrieval_eval import evaluate_retrieval
+    from fieldnote.ids import page_key
+    from fieldnote.retrieve.search import SearchConfig
+    from fieldnote.runtime import build_runtime
+
+    if split == "holdout":
+        from fieldnote.errors import GoldSetError
+        from fieldnote.eval.holdout import load_sealed_holdout
+
+        try:
+            qs = load_sealed_holdout(paths.gold_dir(), config.stem, allow_repeat=allow_repeat)
+        except GoldSetError as e:
+            typer.echo(str(e), err=True)
+            raise typer.Exit(2) from None
+    else:
+        qs = load_goldset(paths.gold_dir() / "questions_dev.jsonl", split)
+    if not any(q.modality != "unanswerable" for q in qs):
+        typer.echo(f"no answerable '{split}' gold questions; nothing to evaluate.", err=True)
+        raise typer.Exit(2)
+    cfg = SearchConfig.from_yaml(config)
+    rt = build_runtime(cfg)
+    keys = [page_key(p.doc_id, p.page_no) for p in rt.deps.store.all_pages()]
+    from evalforge.store import RunStore
+
+    rec = evaluate_retrieval(
+        qs,
+        cfg,
+        rt.deps.searchers,
+        config.stem,
+        corpus_keys=keys,
+        split=split,
+        reranker=rt.deps.reranker,
+        store=RunStore(runs),
+    )
+    typer.echo(f"{rec.run_id[:16]} {rec.aggregate}")
+
+
+@eval_app.command("answers")
+def eval_answers(
+    config: Path,
+    split: str = "dev",
+    mode: Literal["text", "multimodal"] = "multimodal",
+) -> None:
+    """Answer, citation and abstention metrics over the gold set."""
+    from fieldnote.answer.pipeline import answer
+    from fieldnote.eval.answer_eval import evaluate_answers
+    from fieldnote.eval.goldset import load_goldset
+    from fieldnote.retrieve.search import SearchConfig
+    from fieldnote.runtime import build_runtime
+
+    rt = build_runtime(SearchConfig.from_yaml(config))
+    qs = load_goldset(paths.gold_dir() / "questions_dev.jsonl", split)
+    responses = {q.qid: answer(q.question, rt.search_cfg, rt.suff_cfg, mode, rt.deps) for q in qs}
+    typer.echo(evaluate_answers(qs, responses).model_dump_json(indent=2))
+
+
+@app.command()
+def ask(
+    question: str,
+    config: Path = Path("configs/search_hybrid.yaml"),
+    mode: Literal["text", "multimodal"] = "multimodal",
+) -> None:
+    """Ask one question."""
+    from fieldnote.answer.pipeline import answer
+    from fieldnote.retrieve.search import SearchConfig
+    from fieldnote.runtime import build_runtime
+
+    rt = build_runtime(SearchConfig.from_yaml(config))
+    r = answer(question, rt.search_cfg, rt.suff_cfg, mode, rt.deps)
+    if r.abstained:
+        typer.echo(f"Not found in the corpus ({r.abstain_reason}).")
+    else:
+        typer.echo(r.answer)
+        for c in r.citations:
+            typer.echo(f"  [{c.evidence_id}] {c.doc_id} p.{c.page_no}")
+    typer.echo(json.dumps(r.timings_ms), err=True)
+
+
+@app.command()
+def serve(
+    config: Path = Path("configs/search_hybrid.yaml"),
+    port: int = 8000,
+    host: str = "127.0.0.1",
+) -> None:
+    """Run the local API and viewer on 127.0.0.1."""
+    import uvicorn
+
+    from fieldnote.api import create_app
+    from fieldnote.retrieve.search import SearchConfig
+    from fieldnote.runtime import build_runtime
+
+    uvicorn.run(create_app(build_runtime(SearchConfig.from_yaml(config))), host=host, port=port)

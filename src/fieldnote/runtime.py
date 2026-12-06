@@ -1,0 +1,79 @@
+"""Assemble searchers and dependencies from on-disk indexes (shared by CLI and API)."""
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from qdrant_client import QdrantClient
+
+from fieldnote import paths
+from fieldnote.answer.pipeline import AnswerDeps
+from fieldnote.answer.provider import LiteLLMProvider
+from fieldnote.answer.sufficiency import SufficiencyConfig
+from fieldnote.index import qdrant_store
+from fieldnote.index.bm25 import BM25Index
+from fieldnote.ingest.fetch import load_manifest
+from fieldnote.retrieve.rerank import CrossEncoderScorer, PageReranker
+from fieldnote.retrieve.search import SearchConfig
+from fieldnote.retrieve.types import Searcher
+from fieldnote.schema import ManifestRow
+from fieldnote.settings import load_settings
+from fieldnote.store import MemoryParsedStore, load_disk_store
+
+
+@dataclass
+class Runtime:
+    deps: AnswerDeps
+    search_cfg: SearchConfig
+    suff_cfg: SufficiencyConfig
+    manifest: list[ManifestRow] = field(default_factory=list)
+    pages_root: Path = field(default_factory=paths.pages_dir)
+    index_counts: dict[str, int] = field(default_factory=dict)
+
+
+def local_qdrant() -> QdrantClient:
+    s = load_settings()
+    return qdrant_store.get_client(s.qdrant_url, str(paths.index_dir() / "qdrant"))
+
+
+def build_runtime(
+    search_cfg: SearchConfig, manifest_path: str = "CORPUS_MANIFEST.csv", chunking: str = "layout"
+) -> Runtime:
+    s = load_settings()
+    store: MemoryParsedStore = load_disk_store(paths.parsed_dir(), chunking)
+    client = qdrant_store.get_client(s.qdrant_url, str(paths.index_dir() / "qdrant"))
+    searchers: dict[str, Searcher] = {}
+    counts: dict[str, int] = {}
+    for name in search_cfg.use:
+        if name == "bm25":
+            idx = BM25Index.load(paths.index_dir() / "bm25.pkl")
+            searchers[name] = idx
+            counts[name] = len(idx.chunks)
+        elif name == "dense":
+            from fieldnote.index.dense import DenseIndex, SentenceTransformerEncoder
+
+            searchers[name] = DenseIndex(client, SentenceTransformerEncoder())
+            counts[name] = qdrant_store.count(client, "text_dense")
+        elif name == "visual":
+            import torch
+
+            from fieldnote.index.visual import ColQwenEncoder, VisualIndex
+
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+            searchers[name] = VisualIndex(client, ColQwenEncoder(device=device))
+            counts[name] = qdrant_store.count(client, "visual")
+        elif name == "caption":
+            from fieldnote.index.captions import CaptionIndex
+            from fieldnote.index.dense import SentenceTransformerEncoder
+
+            searchers[name] = CaptionIndex(client, SentenceTransformerEncoder())
+            counts[name] = qdrant_store.count(client, "caption_dense")
+    reranker = PageReranker(CrossEncoderScorer(), store) if search_cfg.rerank else None
+    deps = AnswerDeps(searchers, store, LiteLLMProvider(s.gen_model), reranker)
+    manifest = load_manifest(manifest_path) if Path(manifest_path).exists() else []
+    return Runtime(
+        deps=deps,
+        search_cfg=search_cfg,
+        suff_cfg=SufficiencyConfig(s.sufficiency_mode, s.min_top_score),
+        manifest=manifest,
+        index_counts=counts,
+    )

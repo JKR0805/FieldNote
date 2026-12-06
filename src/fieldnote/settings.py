@@ -1,0 +1,29 @@
+"""Environment-driven settings. Keys and URLs come from the environment only."""
+
+import os
+from dataclasses import dataclass
+from typing import Literal, cast
+
+
+@dataclass(frozen=True)
+class Settings:
+    data: str
+    qdrant_url: str | None
+    gen_model: str
+    caption_model: str
+    min_top_score: float
+    sufficiency_mode: Literal["score", "model", "both"]
+
+
+def load_settings() -> Settings:
+    mode = os.environ.get("FIELDNOTE_SUFFICIENCY_MODE", "both")
+    if mode not in ("score", "model", "both"):
+        raise ValueError(f"FIELDNOTE_SUFFICIENCY_MODE must be score|model|both, got {mode!r}")
+    return Settings(
+        data=os.environ.get("FIELDNOTE_DATA", "data"),
+        qdrant_url=os.environ.get("FIELDNOTE_QDRANT_URL") or None,
+        gen_model=os.environ.get("FIELDNOTE_GEN_MODEL", ""),
+        caption_model=os.environ.get("FIELDNOTE_CAPTION_MODEL", ""),
+        min_top_score=float(os.environ.get("FIELDNOTE_MIN_TOP_SCORE", "0.0")),
+        sufficiency_mode=cast(Literal["score", "model", "both"], mode),
+    )

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldnote</title>
+<style>
+  :root { --fg:#1b1f24; --muted:#57606a; --line:#d0d7de; --accent:#0b5cad; --bg:#fff; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); margin: 0; padding: 1.5rem; max-width: 60rem; margin-inline: auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+  form { display: flex; gap: .5rem; }
+  label { position: absolute; left: -9999px; }
+  input[type=text] { flex: 1; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  button { padding: .6rem 1rem; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  input:focus-visible, button:focus-visible, .cite:focus-visible { outline: 3px solid #f5a623; outline-offset: 2px; }
+  #result { margin-top: 1.25rem; }
+  .answer { font-size: 1.1rem; }
+  .notfound { color: var(--muted); }
+  ul.cites { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .cite { border: 1px solid var(--line); background: #f6f8fa; color: var(--fg); }
+  .stage { position: relative; display: inline-block; margin-top: 1rem; max-width: 100%; }
+  .stage img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+</style>
+</head>
+<body>
+<h1>Fieldnote</h1>
+<form id="f">
+  <label for="q">Question</label>
+  <input id="q" type="text" maxlength="1000" required placeholder="Ask about the technical documents">
+  <button id="go" type="submit">Ask</button>
+</form>
+<div id="result" aria-live="polite"></div>
+<div class="stage" id="stage" hidden><img id="page" alt="Cited page"><canvas id="overlay"></canvas></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const result = $("result"), stage = $("stage"), img = $("page"), canvas = $("overlay");
+let widthPt = 0, heightPt = 0, box = null;
+
+function draw() {
+  canvas.width = img.clientWidth; canvas.height = img.clientHeight;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!box || !widthPt) return;
+  const s = canvas.width / widthPt;               // displayed px per PDF point
+  ctx.strokeStyle = "#d1242f"; ctx.lineWidth = 3;
+  ctx.fillStyle = "rgba(209,36,47,.15)";
+  ctx.fillRect(box.x0 * s, box.y0 * s, (box.x1 - box.x0) * s, (box.y1 - box.y0) * s);
+  ctx.strokeRect(box.x0 * s, box.y0 * s, (box.x1 - box.x0) * s, (box.y1 - box.y0) * s);
+}
+img.addEventListener("load", draw);
+window.addEventListener("resize", draw);
+
+async function showPage(c) {
+  const r = await fetch(`/page/${encodeURIComponent(c.doc_id)}/${c.page_no}`);
+  if (!r.ok) { result.append(" (page image unavailable)"); return; }
+  widthPt = parseFloat(r.headers.get("X-Page-Width-Pt")) || 0;
+  heightPt = parseFloat(r.headers.get("X-Page-Height-Pt")) || 0;
+  box = c.bbox;
+  img.src = URL.createObjectURL(await r.blob());
+  stage.hidden = false;
+}
+
+$("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const go = $("go"); go.disabled = true; stage.hidden = true;
+  result.textContent = "Searching…";
+  try {
+    const r = await fetch("/query", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: $("q").value }) });
+    const data = await r.json();
+    result.textContent = "";
+    if (!r.ok) { result.textContent = `Error: ${data.error || r.status}`; return; }
+    if (data.abstained) {
+      const p = document.createElement("p"); p.className = "notfound";
+      p.textContent = `Not found in the corpus (${data.abstain_reason}).`; result.append(p); return;
+    }
+    const a = document.createElement("p"); a.className = "answer"; a.textContent = data.answer; result.append(a);
+    const ul = document.createElement("ul"); ul.className = "cites";
+    for (const c of data.citations) {
+      const li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.className = "cite"; b.textContent = `${c.doc_id} p.${c.page_no}`;
+      b.addEventListener("click", () => showPage(c)); li.append(b); ul.append(li);
+    }
+    result.append(ul);
+  } catch (err) {
+    result.textContent = `Request failed: ${err}`;
+  } finally { go.disabled = false; }
+});
+</script>
+</body>
+</html>
