@@ -59,6 +59,14 @@ Table questions, recall@1: dev (n=18) table .72, BM25 .50, page image .83; holdo
 [−0.42, +0.25], no reliable difference. Table vs page image, holdout: −0.33 [−0.58, −0.08].
 Extraction covers 15 of 18 dev table pages. Runs 8fdf453a (dev), 7e6fe034 (holdout).
 
+**Hand-check (plan 1.4):** 20 of the 471 extracted tables, seeded sample, checked against the
+page by Janaki Ram (`data/tables/table_check.json`). Verdicts: 6 correct, 13 minor errors, 1
+wrong. Error types ticked: header row wrong 8, cells merged 6, columns split 2, text garbled 2.
+**9 of the 20 are front or back matter** (tables of contents, lists of figures, an acronym list,
+a reference list) that `find_tables` reads as tables because of dot leaders and column layout.
+Of the 11 data tables, 5 were correct, 5 had minor errors and 1 was wrong. Multi-level headers
+and spanning cells are the usual failure: the grid flattens them.
+
 ### 4.4 Caption-only vs page image on visual questions *(pending: the central comparison)*
 
 Caption only, hybrid + caption; recall by type with paired bootstrap intervals; holdout once.
@@ -97,13 +105,17 @@ wrong citations, wrong abstentions.
 - **Tables come from PyMuPDF `find_tables`, not Docling,** written to a separate file so the
   text indexes (already evaluated on the holdout) are unchanged; a rerun of dev BM25 matched
   every ranking.
-- **No OCR.** No document is a full scan; 195 pages have almost no text layer (183 blank, 5
-  covers, 7 image-only charts such as the DOE Mollier diagram). Only page-image retrieval and
-  captions can find those 7.
+- **No OCR step.** 195 pages have almost no text layer (183 blank, 5 covers, 7 image-only
+  charts such as the DOE Mollier diagram); only page-image retrieval and captions can find
+  those 7. One document, USGS TWRI 3-A13 (1983), is a scan that arrived with its own OCR text
+  layer, and that layer is noisy ("TEC14NIQUF9 OF WATFR-REF¬)URCES"); the text indexes use it
+  as is. Scanned input is therefore handled by flagging and by the image-based indexes, not by
+  re-running OCR.
 
 ## 9. Limitations
 
 - One author drafted every question and one person verified them.
+- The table index includes front-matter lists that look like tables (9 of 20 sampled).
 - Small type subsets: 18 dev and 12 holdout table questions; intervals are wide.
 - Caption quality: a 30-page seeded sample was marked accurate by one reviewer; in the
   benchmark, table values were summarised rather than transcribed and long charts were cut at
@@ -121,7 +133,7 @@ wrong citations, wrong abstentions.
 | Answer generation, citation validation, abstention evaluation | not started |
 | Chunking comparison | not started |
 | `parser_comparison.md` (plan 1.5; Docling vs PyMuPDF on 30 pages) | not started |
-| 20 extracted tables checked by hand (plan 1.4) | not started |
+| 20 extracted tables checked by hand (plan 1.4) | done (section 4.3) |
 | `threat_model.md` | not started |
 | Storage footprint, per-stage latency, cost table | partial |
 | Failure gallery | not started |

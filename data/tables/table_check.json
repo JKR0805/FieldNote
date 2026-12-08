@@ -1,0 +1,128 @@
+{
+ "reviewer": "Janaki Ram",
+ "exported": "2026-12-08T10:46:16.091Z",
+ "decisions": {
+  "doe-hdbk-1011-v2:43:t0": {
+   "errors": [
+    "merged",
+    "header"
+   ],
+   "v": "minor",
+   "note": "This is a list of figures, and figure numbers are separated in two columns. "
+  },
+  "doe-hdbk-1016-v2:14:t0": {
+   "errors": [
+    "merged",
+    "header"
+   ],
+   "v": "minor",
+   "note": "This is a list of figures, figure numbers are merged with the figure title. Also there's some over flow."
+  },
+  "doe-hdbk-1017-v2:29:t0": {
+   "errors": [
+    "split_cols",
+    "header"
+   ],
+   "note": "Some page numbers are outside their column. Also there are levels in this table that aren't properly represented.",
+   "v": "minor"
+  },
+  "doe-hdbk-1018-v2:74:t0": {
+   "errors": [
+    "merged"
+   ],
+   "v": "minor",
+   "note": "There are levels in this table that aren't properly represented. And the row width is broken"
+  },
+  "faa-amt-powerplant:435:t0": {
+   "errors": [],
+   "v": "ok"
+  },
+  "faa-h-8083-5:250:t0": {
+   "errors": [],
+   "v": "minor",
+   "note": "Cell that are supposed to be merged are not."
+  },
+  "faa-weight-balance:23:t1": {
+   "errors": [
+    "header"
+   ],
+   "note": "Header cells are merged",
+   "v": "minor"
+  },
+  "faa-weight-balance:37:t0": {
+   "errors": [],
+   "v": "ok"
+  },
+  "faa-weight-balance:91:t2": {
+   "errors": [],
+   "v": "ok"
+  },
+  "faa-weight-balance:97:t1": {
+   "errors": [
+    "header"
+   ],
+   "v": "minor",
+   "note": "Header cells are merged"
+  },
+  "nasa-hdbk-4002b:17:t0": {
+   "errors": [
+    "header",
+    "text"
+   ],
+   "v": "minor",
+   "note": "This is a acronym table and some scientific symbols aren't correct."
+  },
+  "nasa-hdbk-4007:10:t0": {
+   "errors": [],
+   "v": "minor",
+   "note": "Fig 54's title is cutoff and goes to next line and this isn't represented properly."
+  },
+  "nasa-se-handbook:104:t0": {
+   "errors": [],
+   "v": "ok"
+  },
+  "nasa-se-handbook:19:t0": {
+   "errors": [
+    "split_cols"
+   ],
+   "v": "minor",
+   "note": "Cells that need to be merged aren't"
+  },
+  "nist-hb105-2:7:t0": {
+   "errors": [
+    "merged"
+   ],
+   "v": "minor"
+  },
+  "usgs-ofr00-213:5:t2": {
+   "errors": [],
+   "v": "ok"
+  },
+  "usgs-tm3-b10:14:t0": {
+   "errors": [
+    "merged",
+    "header"
+   ],
+   "v": "wrong"
+  },
+  "usgs-tm3-b10:33:t0": {
+   "errors": [],
+   "v": "ok"
+  },
+  "usgs-twri3-a13:33:t0": {
+   "errors": [
+    "merged",
+    "text"
+   ],
+   "v": "minor",
+   "note": "Some stuff that isn't part of table is also added and cells and columns are merged."
+  },
+  "usgs-twri3-a13:59:t0": {
+   "errors": [
+    "header"
+   ],
+   "note": "This is a glossary",
+   "v": "minor"
+  }
+ }
+}
