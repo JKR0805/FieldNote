@@ -29,5 +29,7 @@ def load_settings() -> Settings:
         min_top_score=float(os.environ.get("FIELDNOTE_MIN_TOP_SCORE", "0.0")),
         min_interval_s=float(os.environ.get("FIELDNOTE_MIN_INTERVAL_S", "0")),
         sufficiency_mode=cast(Literal["score", "model", "both"], mode),
-        gen_num_ctx=int(os.environ["FIELDNOTE_GEN_NUM_CTX"]) if os.environ.get("FIELDNOTE_GEN_NUM_CTX") else None,
+        gen_num_ctx=int(os.environ["FIELDNOTE_GEN_NUM_CTX"])
+        if os.environ.get("FIELDNOTE_GEN_NUM_CTX")
+        else None,
     )

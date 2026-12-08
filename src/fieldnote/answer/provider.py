@@ -67,9 +67,7 @@ class LiteLLMProvider:
     RATE_LIMIT_BACKOFF_S = (5, 10, 20, 40)
     SERVER_ERROR_BACKOFF_S = (10, 30)
 
-    def __init__(
-        self, model: str, min_interval_s: float = 0.0, num_ctx: int | None = None
-    ) -> None:
+    def __init__(self, model: str, min_interval_s: float = 0.0, num_ctx: int | None = None) -> None:
         self.model_id = model
         self.min_interval_s = min_interval_s
         self.num_ctx = num_ctx  # context window for local Ollama models; None = server default

@@ -126,9 +126,10 @@ This is the main practical risk: a fluent answer with a citation that does not s
   - Discipline is the control: no tuning on holdout results, and one pass per configuration.
   - A stricter setup would commit only the hash, as EvalForge does. For Fieldnote the files
     are already in the git history, so removing them now would not undo that.
-- **Run records are marked dirty because of the seal.** Holdout run records show uncommitted
-  changes, because the access log is written before the git state is recorded. Earlier records
-  have commit "unknown". Both points are listed in the report's limitations.
+- **Older run records are marked dirty because of the seal.** Holdout records up to commit
+  8ac6471 show uncommitted changes, because the access log was written before the git state
+  was recorded. The runners now record the git state first. Earlier records have commit
+  "unknown". Both points are listed in the report's limitations.
 
 ### T6. Secrets
 

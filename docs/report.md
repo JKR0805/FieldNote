@@ -198,8 +198,9 @@ wrong citations, wrong abstentions.
 - Caption quality: a 30-page seeded sample was marked accurate by one reviewer; in the
   benchmark, table values were summarised rather than transcribed and long charts were cut at
   600 tokens.
-- Holdout run records are marked dirty: the runner writes the access log before recording the
-  git state. Earlier records have commit "unknown".
+- Holdout retrieval records up to commit 8ac6471 are marked dirty: the runner wrote the access
+  log before recording the git state (fixed in later code: the state is captured first).
+  Earlier records have commit "unknown".
 - The hash proves the holdout was not edited, not that nobody read it; the holdout file and
   its drafts are committed in plain text (see `docs/threat_model.md`, T5).
 

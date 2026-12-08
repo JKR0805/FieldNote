@@ -9,6 +9,7 @@ from evalforge.envinfo import collect_code, collect_env
 from evalforge.hashing import hash_obj
 from evalforge.metrics import aggregate, compute_metrics
 from evalforge.schema import (
+    CodeInfo,
     CorpusDoc,
     Dataset,
     DatasetHashes,
@@ -97,6 +98,7 @@ def evaluate_retrieval(
     split: str = "dev",
     reranker: PageReranker | None = None,
     store: RunStore | None = None,
+    code: CodeInfo | None = None,
 ) -> RunRecord:
     ds, exclusions = build_dataset(questions, corpus_keys or [], split)
     config = RunConfig(
@@ -108,7 +110,7 @@ def evaluate_retrieval(
         k=search_cfg.final_k,
         metrics=METRICS,
     )
-    code = collect_code()
+    code = code or collect_code()  # callers pass it in when a holdout load writes the log
     cfg_hash = config_hash(config)
     run_id = compute_run_id(ds.hashes.combined, cfg_hash, code.commit)
 

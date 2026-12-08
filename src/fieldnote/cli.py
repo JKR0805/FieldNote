@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 import typer
 
 from fieldnote import paths
-from fieldnote.schema import Caption
+from fieldnote.schema import Caption, QueryResponse
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 index_app = typer.Typer(no_args_is_help=True, help="Build indexes.")
@@ -242,12 +242,15 @@ def eval_retrieval(
     except ImportError:
         typer.echo("evalforge is not installed; retrieval evaluation is unavailable.", err=True)
         raise typer.Exit(2) from None
+    from evalforge.envinfo import collect_code
+
     from fieldnote.eval.goldset import load_goldset
     from fieldnote.eval.retrieval_eval import evaluate_retrieval
     from fieldnote.ids import page_key
     from fieldnote.retrieve.search import SearchConfig
     from fieldnote.runtime import build_runtime
 
+    code = collect_code()  # before the holdout load writes to the (committed) access log
     if split == "holdout":
         from fieldnote.errors import GoldSetError
         from fieldnote.eval.holdout import load_sealed_holdout
@@ -276,6 +279,7 @@ def eval_retrieval(
         split=split,
         reranker=rt.deps.reranker,
         store=RunStore(runs),
+        code=code,
     )
     typer.echo(f"{rec.run_id[:16]} {rec.aggregate}")
 
@@ -285,18 +289,88 @@ def eval_answers(
     config: Path,
     split: str = "dev",
     mode: Literal["text", "multimodal"] = "multimodal",
+    out: Annotated[Path, typer.Option(help="Where answer run records go.")] = Path("runs/answers"),
+    allow_repeat: Annotated[
+        bool,
+        typer.Option(help="Allow a second holdout pass, or resume a partial one (logged)."),
+    ] = False,
 ) -> None:
-    """Answer, citation and abstention metrics over the gold set."""
+    """Answer, citation and abstention evaluation, saved with every question's response.
+
+    Resumes from a partial file if one exists. The holdout loads only from the sealed file,
+    one pass per configuration and mode; resuming a holdout pass needs --allow-repeat.
+    """
     from fieldnote.answer.pipeline import answer
-    from fieldnote.eval.answer_eval import evaluate_answers
+    from fieldnote.eval.answer_run import git_state, ollama_digest, run_answers, run_name
     from fieldnote.eval.goldset import load_goldset
+    from fieldnote.eval.holdout import DEV_FILE, HOLDOUT_FILE, file_sha256
     from fieldnote.retrieve.search import SearchConfig
     from fieldnote.runtime import build_runtime
+    from fieldnote.settings import load_settings
 
-    rt = build_runtime(SearchConfig.from_yaml(config))
-    qs = load_goldset(paths.gold_dir() / "questions_dev.jsonl", split)
-    responses = {q.qid: answer(q.question, rt.search_cfg, rt.suff_cfg, mode, rt.deps) for q in qs}
-    typer.echo(evaluate_answers(qs, responses).model_dump_json(indent=2))
+    s = load_settings()
+    if not s.gen_model:
+        typer.echo("set FIELDNOTE_GEN_MODEL first.", err=True)
+        raise typer.Exit(2)
+    code = git_state()  # before the holdout load writes to the (committed) access log
+    cfg = SearchConfig.from_yaml(config)
+    rt = build_runtime(cfg)  # slow; done before the holdout load so a failure costs no pass
+    gold = paths.gold_dir()
+    if split == "holdout":
+        from fieldnote.errors import GoldSetError
+        from fieldnote.eval.holdout import load_sealed_holdout
+
+        if (out / f"{run_name(config.stem, mode, split)}.partial.jsonl").exists() and (
+            not allow_repeat
+        ):
+            typer.echo("a partial holdout run exists; resume it with --allow-repeat.", err=True)
+            raise typer.Exit(2)
+        try:
+            qs = load_sealed_holdout(
+                gold, f"answers/{config.stem}/{mode}", allow_repeat=allow_repeat
+            )
+        except GoldSetError as e:
+            typer.echo(str(e), err=True)
+            raise typer.Exit(2) from None
+        gold_file = gold / HOLDOUT_FILE
+    else:
+        gold_file = gold / DEV_FILE
+        qs = load_goldset(gold_file, split)
+    if not qs:
+        typer.echo(f"no '{split}' gold questions.", err=True)
+        raise typer.Exit(2)
+
+    def one(question: str) -> QueryResponse:
+        return answer(question, rt.search_cfg, rt.suff_cfg, mode, rt.deps)
+
+    meta = {
+        "search_config": cfg.model_dump(mode="json"),
+        "sufficiency": {"mode": rt.suff_cfg.mode, "min_top_score": rt.suff_cfg.min_top_score},
+        "generator": {
+            "model_id": s.gen_model,
+            "ollama_digest": ollama_digest(s.gen_model),
+            "num_ctx": s.gen_num_ctx,
+            "max_tokens": rt.deps.max_tokens,
+        },
+    }
+    path = run_answers(
+        qs,
+        one,
+        out_dir=out,
+        config_name=config.stem,
+        mode=mode,
+        split=split,
+        code=code,
+        meta=meta,
+        gold_sha256=file_sha256(gold_file),
+        progress=lambda m: typer.echo(m, err=True),
+    )
+    record = json.loads(path.read_text("utf-8"))
+    # the model name the server reported on the last reply (None if nothing was generated)
+    record["generator"]["reported_model"] = getattr(rt.deps.provider, "last_model", "") or None
+    path.write_text(json.dumps(record, indent=1, ensure_ascii=False), "utf-8")
+    typer.echo(str(path))
+    typer.echo(json.dumps(record["metrics"]["overall"], indent=1))
 
 
 @app.command()
