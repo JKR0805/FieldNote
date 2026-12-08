@@ -180,7 +180,14 @@ def review() -> None:
         d, p = unkey(k)
         a, b = pm[k], dl[k]
         img = paths.pages_dir() / d / f"{p:04d}.png"
-        pm_html = html.escape(str(a["text"])) + "".join(_grid(g) for g in a["tables"])  # type: ignore[union-attr]
+        grids = "".join(_grid(g) for g in a["tables"]) or "<i>none found</i>"  # type: ignore[union-attr]
+        pm_html = (
+            "<b>1. Text blocks, in PyMuPDF reading order</b>"
+            " (table cells appear here as plain lines)\n\n"
+            + html.escape(str(a["text"]))
+            + "\n\n<b>2. find_tables grids</b> (a separate step; used by the table index)"
+            + grids
+        )
         items.append(
             {
                 "id": k,
