@@ -67,9 +67,12 @@ class LiteLLMProvider:
     RATE_LIMIT_BACKOFF_S = (5, 10, 20, 40)
     SERVER_ERROR_BACKOFF_S = (10, 30)
 
-    def __init__(self, model: str, min_interval_s: float = 0.0) -> None:
+    def __init__(
+        self, model: str, min_interval_s: float = 0.0, num_ctx: int | None = None
+    ) -> None:
         self.model_id = model
         self.min_interval_s = min_interval_s
+        self.num_ctx = num_ctx  # context window for local Ollama models; None = server default
         self.last_model = ""
         self._last_call = 0.0
 
@@ -94,6 +97,7 @@ class LiteLLMProvider:
         )
 
         messages = build_messages(system, parts)
+        extra: dict[str, Any] = {"num_ctx": self.num_ctx} if self.num_ctx else {}
         other_failures = 0
         rate_limited = 0
         while True:
@@ -105,6 +109,7 @@ class LiteLLMProvider:
                     max_tokens=max_tokens,
                     timeout=self.TIMEOUT_S,
                     temperature=0,
+                    **extra,
                 )
                 break
             except RateLimitError as e:

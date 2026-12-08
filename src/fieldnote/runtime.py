@@ -77,7 +77,7 @@ def build_runtime(
             searchers[name] = CaptionIndex(client, SentenceTransformerEncoder())
             counts[name] = qdrant_store.count(client, "caption_dense")
     reranker = PageReranker(CrossEncoderScorer(), store) if search_cfg.rerank else None
-    deps = AnswerDeps(searchers, store, LiteLLMProvider(s.gen_model), reranker)
+    deps = AnswerDeps(searchers, store, LiteLLMProvider(s.gen_model, num_ctx=s.gen_num_ctx), reranker)
     manifest = load_manifest(manifest_path) if Path(manifest_path).exists() else []
     return Runtime(
         deps=deps,

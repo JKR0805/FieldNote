@@ -67,3 +67,16 @@ def test_empty_model_fails_on_call_not_construction() -> None:
     p = LiteLLMProvider("")  # retrieval-only runtimes build a provider they never call
     with pytest.raises(ValueError):
         p.complete("", [TextPart("hi")], 10)
+
+
+def test_num_ctx_passed_only_when_set(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[dict[str, Any]] = []
+
+    def fake(**kw: Any) -> Any:
+        seen.append(kw)
+        return _reply()
+
+    monkeypatch.setattr(litellm, "completion", fake)
+    LiteLLMProvider("ollama_chat/m", num_ctx=8192).complete("", [TextPart("hi")], 10)
+    LiteLLMProvider("ollama_chat/m").complete("", [TextPart("hi")], 10)
+    assert seen[0]["num_ctx"] == 8192 and "num_ctx" not in seen[1]
