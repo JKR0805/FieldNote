@@ -1,0 +1,96 @@
+{
+ "reviewer": "Janaki Ram",
+ "exported": "2026-12-08T08:42:26.656Z",
+ "decisions": {
+  "doe-hdbk-1011-v3:p48:cap0": {
+   "v": "ok"
+  },
+  "doe-hdbk-1012-v1:p53:cap0": {
+   "v": "ok"
+  },
+  "doe-hdbk-1012-v3:p7:cap0": {
+   "v": "ok"
+  },
+  "doe-hdbk-1012-v3:p40:cap0": {
+   "v": "ok"
+  },
+  "doe-hdbk-1012-v3:p55:cap0": {
+   "v": "ok"
+  },
+  "doe-hdbk-1013-v2:p157:cap0": {
+   "v": "ok"
+  },
+  "doe-hdbk-1013-v2:p161:cap0": {
+   "v": "ok"
+  },
+  "doe-hdbk-1014-v1:p52:cap0": {
+   "v": "ok"
+  },
+  "doe-hdbk-1016-v2:p86:cap0": {
+   "v": "ok"
+  },
+  "doe-hdbk-1017-v2:p2:cap0": {
+   "v": "ok"
+  },
+  "doe-hdbk-1018-v2:p31:cap0": {
+   "v": "ok"
+  },
+  "doe-hdbk-1018-v2:p100:cap0": {
+   "v": "ok"
+  },
+  "faa-amt-powerplant:p157:cap0": {
+   "v": "ok"
+  },
+  "faa-amt-powerplant:p333:cap0": {
+   "v": "ok"
+  },
+  "faa-amt-powerplant:p389:cap0": {
+   "v": "ok"
+  },
+  "faa-amt-powerplant:p439:cap0": {
+   "v": "ok"
+  },
+  "faa-h-8083-21:p53:cap0": {
+   "v": "ok"
+  },
+  "faa-h-8083-5:p40:cap0": {
+   "v": "ok"
+  },
+  "faa-h-8083-5:p75:cap0": {
+   "v": "ok"
+  },
+  "faa-instrument-flying:p17:cap0": {
+   "v": "ok"
+  },
+  "faa-instrument-flying:p179:cap0": {
+   "v": "ok"
+  },
+  "faa-instrument-flying:p307:cap0": {
+   "v": "ok"
+  },
+  "faa-powered-parachute:p47:cap0": {
+   "v": "ok"
+  },
+  "nasa-hdbk-4002b:p83:cap0": {
+   "v": "ok"
+  },
+  "nasa-hdbk-4002b:p120:cap0": {
+   "v": "ok"
+  },
+  "nasa-hdbk-4002b:p196:cap0": {
+   "v": "ok"
+  },
+  "nasa-hdbk-4007:p141:cap0": {
+   "v": "ok"
+  },
+  "nasa-msfc-hdbk-3697:p48:cap0": {
+   "v": "ok"
+  },
+  "nasa-se-handbook:p158:cap0": {
+   "v": "ok"
+  },
+  "usgs-ofr00-213:p65:cap0": {
+   "v": "ok"
+  }
+ }
+}
