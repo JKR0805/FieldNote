@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 import typer
 
 from fieldnote import paths
+from fieldnote.schema import Caption
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 index_app = typer.Typer(no_args_is_help=True, help="Build indexes.")
@@ -65,16 +66,25 @@ def index_text(
 
 
 @index_app.command("captions")
-def index_captions(chunking: Literal["layout", "fixed"] = "layout") -> None:
-    """Generate captions for figures and tables, then index them."""
+def index_captions(
+    chunking: Literal["layout", "fixed"] = "layout",
+    unit: Annotated[
+        str, typer.Option(help="page: one caption per page image; block: per figure/table crop.")
+    ] = "page",
+    limit: Annotated[int, typer.Option(help="Stop after this many new captions (0 = all).")] = 0,
+    build: Annotated[bool, typer.Option(help="Build the caption index afterwards.")] = True,
+) -> None:
+    """Generate captions (resumable), then index them."""
     from fieldnote.answer.provider import LiteLLMProvider
-    from fieldnote.index.captions import CaptionIndex, generate_captions
+    from fieldnote.errors import ProviderQuotaExhausted
+    from fieldnote.index.captions import CaptionIndex, generate_captions, generate_page_captions
     from fieldnote.index.dense import SentenceTransformerEncoder
     from fieldnote.runtime import local_qdrant
     from fieldnote.schema import Block
     from fieldnote.settings import load_settings
     from fieldnote.store import load_disk_store
 
+    s = load_settings()
     store = load_disk_store(paths.parsed_dir(), chunking)
     blocks = [
         Block.model_validate_json(x)
@@ -82,15 +92,37 @@ def index_captions(chunking: Literal["layout", "fixed"] = "layout") -> None:
         for x in f.read_text("utf-8").splitlines()
         if x.strip()
     ]
-    caps = generate_captions(
-        store.all_pages(),
-        blocks,
-        LiteLLMProvider(load_settings().caption_model),
-        paths.index_dir() / "captions.jsonl",
-        paths.pages_dir(),
-    )
-    CaptionIndex(local_qdrant(), SentenceTransformerEncoder()).build_captions(caps, blocks)
-    typer.echo(f"captions: {len(caps)}")
+    provider = LiteLLMProvider(s.caption_model, min_interval_s=s.min_interval_s)
+    pages = store.all_pages()
+    try:
+        if unit == "page":
+            out = paths.index_dir() / "page_captions.jsonl"
+            keys = [(p.doc_id, p.page_no) for p in pages]
+            if limit:
+                done = {(c.doc_id, c.page_no) for c in _read_captions(out)}
+                keys = [k for k in keys if k not in done][:limit]
+            caps = generate_page_captions(pages, keys, provider, out, paths.pages_dir())
+        elif unit == "block":
+            caps = generate_captions(
+                pages, blocks, provider, paths.index_dir() / "captions.jsonl", paths.pages_dir()
+            )
+        else:
+            raise typer.BadParameter("unit must be page or block")
+    except ProviderQuotaExhausted as e:
+        typer.echo(f"provider kept rate-limiting; stopped, rerun to resume: {e}", err=True)
+        raise typer.Exit(3) from None
+    typer.echo(f"captions: {len(caps)} (model reported: {provider.last_model or 'n/a'})")
+    if build:
+        CaptionIndex(local_qdrant(), SentenceTransformerEncoder()).build_captions(caps, blocks)
+        typer.echo("caption index: built")
+
+
+def _read_captions(path: Path) -> list[Caption]:
+    if not path.exists():
+        return []
+    return [
+        Caption.model_validate_json(x) for x in path.read_text("utf-8").splitlines() if x.strip()
+    ]
 
 
 @index_app.command("visual-export")

@@ -13,6 +13,7 @@ class Settings:
     caption_model: str
     min_top_score: float
     sufficiency_mode: Literal["score", "model", "both"]
+    min_interval_s: float = 0.0
 
 
 def load_settings() -> Settings:
@@ -25,5 +26,6 @@ def load_settings() -> Settings:
         gen_model=os.environ.get("FIELDNOTE_GEN_MODEL", ""),
         caption_model=os.environ.get("FIELDNOTE_CAPTION_MODEL", ""),
         min_top_score=float(os.environ.get("FIELDNOTE_MIN_TOP_SCORE", "0.0")),
+        min_interval_s=float(os.environ.get("FIELDNOTE_MIN_INTERVAL_S", "0")),
         sufficiency_mode=cast(Literal["score", "model", "both"], mode),
     )
