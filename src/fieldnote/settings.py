@@ -24,8 +24,8 @@ def load_settings() -> Settings:
     return Settings(
         data=os.environ.get("FIELDNOTE_DATA", "data"),
         qdrant_url=os.environ.get("FIELDNOTE_QDRANT_URL") or None,
-        gen_model=os.environ.get("FIELDNOTE_GEN_MODEL", ""),
-        caption_model=os.environ.get("FIELDNOTE_CAPTION_MODEL", ""),
+        gen_model=os.environ.get("FIELDNOTE_GEN_MODEL", "").strip(),
+        caption_model=os.environ.get("FIELDNOTE_CAPTION_MODEL", "").strip(),
         min_top_score=float(os.environ.get("FIELDNOTE_MIN_TOP_SCORE", "0.0")),
         min_interval_s=float(os.environ.get("FIELDNOTE_MIN_INTERVAL_S", "0")),
         sufficiency_mode=cast(Literal["score", "model", "both"], mode),
