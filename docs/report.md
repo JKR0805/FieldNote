@@ -1,0 +1,129 @@
+# Fieldnote: benchmark report
+
+**Status: outline (2026-12-08).** Sections marked *pending* depend on runs not yet done. Results
+already measured are recorded here so they are not lost. All dev and holdout numbers are from
+EvalForge run records in `runs/` (not committed); run IDs are given for each.
+
+## 1. Question and answer in brief
+
+- Does retrieving page images directly beat indexing VLM captions of those pages, on questions
+  whose answer lives in a figure or table? *(pending: caption runs)*
+- Short answer so far: page-image retrieval (ColQwen2) is ahead of every text configuration on
+  every question type, on dev and on the sealed holdout.
+
+## 2. Corpus and gold set
+
+- 32 public-domain technical documents (DOE, FAA, NASA, NIST, USGS), 4,739 pages; rights
+  evidence per document in `docs/corpus_audit.md` and `CORPUS_MANIFEST.csv`.
+- 150 questions drafted by the assistant from page images, each verified against the page by
+  one person (Janaki Ram). Dev 90 (75 answerable), holdout 60 (50 answerable), stratified by
+  type; holdout sealed 2026-12-06 (hash and access log in `data/gold/`).
+- Per-type counts and how unanswerable questions were checked (regex over parsed text only, so
+  figure-only content was not checked).
+
+## 3. System
+
+- Ingestion: PyMuPDF text blocks at 100 dpi; layout chunking (12,492 chunks).
+- Indexes, each evaluable alone: BM25, dense (all-MiniLM-L6-v2), page image (ColQwen2,
+  3.58 M vectors, local Qdrant), page captions (qwen2.5vl:7b), tables (PyMuPDF `find_tables`).
+- Fusion: weighted RRF; optional cross-encoder rerank.
+- Answering: evidence selection, one local generator, deterministic citation validator,
+  abstention. *(pending)*
+- One diagram and a table of model IDs, revisions and versions (reproducibility record).
+
+## 4. Retrieval results
+
+### 4.1 Text configurations (done)
+
+Dev n=75 / holdout n=50, recall@1 / recall@5 / mrr@10:
+
+| Config | Dev | Holdout |
+|---|---|---|
+| BM25 | .547 / .740 / .660 | .580 / .810 / .712 |
+| Dense | .453 / .720 / .593 | .350 / .700 / .549 |
+| Hybrid | .493 / .727 / .636 | .490 / .730 / .640 |
+| Hybrid + rerank | .547 / .740 / .665 | .540 / .810 / .691 |
+
+To add: per-type breakdown and paired intervals (plan 4.6).
+
+### 4.2 Page-image retrieval (done)
+
+Visual only: dev .807 / .973 / .919, holdout .840 / .980 / .950 (holdout recall@10 .99).
+Equal-weight fusion with text retrievers lowers it (dev hybrid+visual .600 / .820 / .716).
+Weakest type: multi-page (holdout recall@1 .50).
+
+### 4.3 Table-only retrieval (done)
+
+Table questions, recall@1: dev (n=18) table .72, BM25 .50, page image .83; holdout (n=12) table
+.58, BM25 .67, page image .92. Table vs BM25: dev +0.22 [0.00, +0.44], holdout −0.08
+[−0.42, +0.25], no reliable difference. Table vs page image, holdout: −0.33 [−0.58, −0.08].
+Extraction covers 15 of 18 dev table pages. Runs 8fdf453a (dev), 7e6fe034 (holdout).
+
+### 4.4 Caption-only vs page image on visual questions *(pending: the central comparison)*
+
+Caption only, hybrid + caption; recall by type with paired bootstrap intervals; holdout once.
+
+### 4.5 Chunking strategy *(pending; required by the brief)*
+
+Layout chunking vs fixed-size chunking, dev only.
+
+## 5. Answer quality *(pending)*
+
+Correctness, citation correctness, unsupported-claim rate, abstention precision and recall on
+the 25 unanswerable questions; text-only vs multimodal pipeline on visual questions.
+Which sufficiency rule was used and why (plan section 5).
+
+## 6. Cost, latency and storage
+
+- Hardware: Windows 11 laptop, RTX 3070 Laptop (8 GB). Visual search about 2.1–4.5 s per
+  query (local Qdrant brute force on CPU; GPU encoding).
+- Captioning: about 5 s per page, 4,739 pages, about 7 h on the 3070; $0 (local model).
+- Storage per index. *(pending)* Per-query token counts and a dated price comparison. *(pending)*
+
+## 7. Failure gallery *(pending)*
+
+Worked examples with page images: retrieval misses (multi-page, tables never extracted),
+wrong citations, wrong abstentions.
+
+## 8. Deviations from the plan
+
+- **Generator:** a local open model (qwen2.5vl:7b, Ollama digest 5ced39dfa4ba) for captions and
+  answers. Free hosted tiers were not usable in December 2026 (Mistral's free API ended; Gemini's
+  free tier allows tens to hundreds of requests a day).
+- **Captions are per page, not per figure crop.** PyMuPDF reports vector drawings as nothing and
+  page fragments as about 185k "figures"; 30 of 57 dev figure, table and multi-page evidence
+  pages had no detected figure. Whole-page prompt `page-v1` (`answer/prompt.py`); with the crop
+  prompt the model copied the page text. All 4,739 pages captioned, so coverage is complete.
+- **Tables come from PyMuPDF `find_tables`, not Docling,** written to a separate file so the
+  text indexes (already evaluated on the holdout) are unchanged; a rerun of dev BM25 matched
+  every ranking.
+- **No OCR.** No document is a full scan; 195 pages have almost no text layer (183 blank, 5
+  covers, 7 image-only charts such as the DOE Mollier diagram). Only page-image retrieval and
+  captions can find those 7.
+
+## 9. Limitations
+
+- One author drafted every question and one person verified them.
+- Small type subsets: 18 dev and 12 holdout table questions; intervals are wide.
+- Caption quality: a 30-page seeded sample was marked accurate by one reviewer; in the
+  benchmark, table values were summarised rather than transcribed and long charts were cut at
+  600 tokens.
+- Holdout run records are marked dirty: the runner writes the access log before recording the
+  git state. Earlier records have commit "unknown".
+- The hash proves the holdout was not edited, not that nobody read it.
+
+## 10. Still to produce (plan checklist)
+
+| Item | State |
+|---|---|
+| Caption index, caption-only and hybrid+caption runs | captions running |
+| Caption vs page-image comparison with intervals | after captions |
+| Answer generation, citation validation, abstention evaluation | not started |
+| Chunking comparison | not started |
+| `parser_comparison.md` (plan 1.5; Docling vs PyMuPDF on 30 pages) | not started |
+| 20 extracted tables checked by hand (plan 1.4) | not started |
+| `threat_model.md` | not started |
+| Storage footprint, per-stage latency, cost table | partial |
+| Failure gallery | not started |
+| `notebooks/visual_index_job.ipynb` | not started |
+| README status | out of date |
