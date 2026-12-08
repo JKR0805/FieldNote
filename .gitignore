@@ -20,3 +20,6 @@ data/vectors/
 .env.*
 .venv-*/
 data/parser_cmp/
+
+# full page captions stay local (threat model T8); provenance in page_captions.meta.json
+data/captions/page_captions.jsonl

@@ -1,0 +1,5 @@
+{
+ "model": "ollama_chat/qwen2.5vl:7b",
+ "prompt": "page-v1",
+ "max_tokens": 600
+}
