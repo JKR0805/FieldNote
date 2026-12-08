@@ -30,7 +30,7 @@ EvalForge run records in `runs/` (not committed); run IDs are given for each.
   3.58 M vectors, local Qdrant), page captions (qwen2.5vl:7b), tables (PyMuPDF `find_tables`).
 - Fusion: weighted RRF; optional cross-encoder rerank.
 - Answering: evidence selection, one local generator, deterministic citation validator,
-  abstention. *(pending)*
+  abstention (section 5).
 - One diagram and a table of model IDs, revisions and versions (reproducibility record).
 
 ## 4. Retrieval results
@@ -147,11 +147,78 @@ can separate a figure's caption from the text that names it. Fixed-chunk runs 00
 a24b071d, 844eebc9 (commit 79bf2ec, clean). Not evaluated on the holdout: the choice of
 chunking was made before the holdout was sealed, and this is a comparison, not a tuning step.
 
-## 5. Answer quality *(pending)*
+## 5. Answer quality (dev done; holdout pending)
 
-Correctness, citation correctness, unsupported-claim rate, abstention precision and recall on
-the 25 unanswerable questions; text-only vs multimodal pipeline on visual questions.
-Which sufficiency rule was used and why (plan section 5).
+**Setup:**
+- Retrieval: page images (ColQwen2), top 10 pages.
+- Generator: qwen2.5vl:7b (Ollama digest 5ced39dfa4ba), temperature 0, 8,192-token context,
+  prompt `answer-v1`. The digest is missing from these two run records because of a trailing
+  space in the model name; it was the only model installed.
+- Two modes, same retrieved pages:
+  - text: text and table chunks from those pages
+  - multimodal: the same chunks plus the page images
+- Abstention: the model's own "insufficient" flag. The retrieval-score threshold is off
+  (`FIELDNOTE_MIN_TOP_SCORE` = 0), because it was never tuned.
+- Citations are validated deterministically (section 3).
+
+**Judging:** the automatic matcher is reliable only for bare numbers; it marked many correct
+sentence answers wrong ("The total weight is 3,027 lb and the total moment/1,000 is 131.8"
+against "3,027 lb and 131.8"). Every non-declined answer to the 75 answerable dev questions
+(142 answers) was therefore judged by one reviewer (Janaki Ram) against the gold answer and
+page: correct, partly correct or wrong. Blind: the two modes' answers were shown as A and B
+in a seeded random order (`scripts/answer_review.py`; decisions and the A/B mapping in
+`data/answers_review/answer_judgements.json`).
+
+**Correctness** (share of answerable questions judged correct; a declined answer counts as
+not correct), with the paired multimodal − text difference and 95% bootstrap CI:
+
+| Questions | n | Text | Multimodal | Difference |
+|---|---|---|---|---|
+| All answerable | 75 | .67 | .85 | +0.19 [+0.08, +0.29] |
+| Text | 27 | .93 | .93 | 0.00 [−0.11, +0.11] |
+| Table | 18 | .67 | .94 | +0.28 [+0.11, +0.50] |
+| Figure | 21 | .33 | .76 | +0.43 [+0.24, +0.62] |
+| Multi-page | 9 | .67 | .67 | 0.00 [−0.44, +0.44] |
+| Figure + table | 39 | .49 | .85 | +0.36 [+0.21, +0.51] |
+
+Judgement counts: text 50 correct, 9 partly, 10 wrong, 6 declined; multimodal 64 correct,
+5 partly, 4 wrong, 2 declined. Counting "partly" as half or as correct does not change the
+conclusion (figure + table difference +0.32 and +0.28, both intervals above zero).
+
+- **Seeing the page images is what answers visual questions.** On figure questions the
+  text-only pipeline is right a third of the time; with the images, three quarters.
+- **On text questions the images add nothing and cost nothing.**
+- **Typical text-only failures:** the answer is in the figure, so the model declines, guesses
+  from nearby text, or reads a garbled formula (g012, g017, g043, g045).
+- **Typical multimodal failures:** misreading a value or label in an image (g019, g022, g026,
+  g086), wrong step counts (g047).
+
+**Citations and abstention** (automatic):
+
+| | Text | Multimodal |
+|---|---|---|
+| Answers citing at least one gold page | .87 | .90 |
+| Share of cited pages that are gold pages | .67 | .74 |
+| Unanswerable questions declined (recall, n=15) | .67 | .73 |
+| Declines that were on unanswerable questions (precision) | .63 | .85 |
+| Answerable questions declined | .08 | .03 |
+
+- **The model invents answers to about a quarter of the unanswerable questions in both modes**
+  (for example a best-rate-of-climb speed for a helicopter not in the corpus, g036; an
+  O-360 power rating, g090). Citation validation does not catch these: the cited pages exist,
+  they just do not contain the answer.
+- **The numeric-support check flags 20% (text) and 27% (multimodal) of answers with numbers.**
+  In multimodal mode many of these are numbers read from the image, which the text-only check
+  cannot confirm; the check is a warning, not a verdict.
+
+**Speed** (RTX 3070 Laptop, after the model is loaded): generation median 2.1 s (text) and
+35 s (multimodal; 4k-token prompts with up to 3 page images). Retrieval and generation were
+run in two phases so the retrieval model and the generator never share the GPU; in the
+multimodal run the evaluation process still held some GPU memory, which slowed image
+processing (about 160 tokens/s against 770 measured alone).
+
+Runs `answers_search_visual_text_dev_20261208T165552`,
+`answers_search_visual_multimodal_dev_20261208T175154` (commit b63f396, clean).
 
 ## 6. Cost, latency and storage
 
@@ -210,7 +277,7 @@ wrong citations, wrong abstentions.
 |---|---|
 | Caption index, caption-only and hybrid+caption runs | done on dev (section 4.4) |
 | Caption vs page-image comparison with intervals | done (section 4.4) |
-| Answer generation, citation validation, abstention evaluation | not started |
+| Answer generation, citation validation, abstention evaluation | dev done (section 5); holdout pending |
 | Chunking comparison | done (section 4.5) |
 | `parser_comparison.md` (plan 1.5; Docling vs PyMuPDF on 30 pages) | done: PyMuPDF kept |
 | 20 extracted tables checked by hand (plan 1.4) | done (section 4.3) |

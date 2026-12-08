@@ -1,0 +1,609 @@
+{
+ "reviewer": "Janaki Ram",
+ "exported": "2026-12-08T18:22:22.127Z",
+ "runs": [
+  "answers_search_visual_text_dev_20261208T165552.json",
+  "answers_search_visual_multimodal_dev_20261208T175154.json"
+ ],
+ "mapping": {
+  "g001": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g002": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g003": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g004": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g005": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g006": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g007": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g008": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g009": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g010": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g011": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g012": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g013": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g014": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g015": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g016": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g017": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g018": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g019": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g020": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g021": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g022": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g023": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g024": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g025": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g026": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g027": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g028": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g029": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g030": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g031": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g032": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g043": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g044": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g045": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g046": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g047": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g048": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g049": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g050": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g051": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g052": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g053": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g054": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g055": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g056": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g057": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g058": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g059": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g060": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g061": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g062": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g063": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g064": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g068": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g069": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g070": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g071": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g072": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g073": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g074": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g075": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g076": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g077": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g078": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g079": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g080": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g081": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g082": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g083": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g084": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g085": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g086": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "g087": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "g088": {
+   "A": "text",
+   "B": "multimodal"
+  }
+ },
+ "decisions": {
+  "g001": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g002": {
+   "A": "correct",
+   "B": "correct",
+   "note": "Doesn't mention the name of the thin plates."
+  },
+  "g003": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g004": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g005": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g006": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g007": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g008": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g009": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g010": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g011": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g012": {
+   "A": "wrong",
+   "B": "correct",
+   "note": "Answer A's formula is off."
+  },
+  "g013": {
+   "A": "partly",
+   "B": "partly",
+   "note": "Doesn't mention ±"
+  },
+  "g014": {
+   "A": "wrong",
+   "note": "10^5 instead of 10^13"
+  },
+  "g015": {
+   "B": "correct"
+  },
+  "g016": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g017": {
+   "A": "wrong",
+   "B": "correct"
+  },
+  "g018": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g019": {
+   "A": "correct",
+   "B": "wrong"
+  },
+  "g020": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g021": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g022": {
+   "A": "correct",
+   "B": "wrong",
+   "note": "Answer B mention it for Electrons instead of ions"
+  },
+  "g023": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g024": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g025": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g026": {
+   "A": "correct",
+   "B": "wrong"
+  },
+  "g027": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g028": {
+   "A": "partly",
+   "B": "correct"
+  },
+  "g029": {
+   "A": "correct",
+   "B": "wrong"
+  },
+  "g030": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g031": {
+   "A": "correct",
+   "B": "partly"
+  },
+  "g032": {
+   "A": "partly",
+   "B": "partly"
+  },
+  "g043": {
+   "B": "correct",
+   "A": "wrong"
+  },
+  "g044": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g045": {
+   "B": "correct",
+   "A": "wrong"
+  },
+  "g046": {},
+  "g047": {
+   "B": "wrong",
+   "A": "wrong"
+  },
+  "g048": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g049": {
+   "A": "correct",
+   "B": "partly"
+  },
+  "g050": {
+   "A": "correct"
+  },
+  "g051": {
+   "A": "correct"
+  },
+  "g052": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g053": {
+   "A": "wrong",
+   "B": "wrong"
+  },
+  "g054": {},
+  "g055": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g056": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g057": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g058": {
+   "A": "partly",
+   "B": "partly",
+   "note": "Don't mention CG in inches"
+  },
+  "g059": {
+   "A": "correct",
+   "B": "partly"
+  },
+  "g060": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g061": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g062": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g063": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g064": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g068": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g069": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g070": {
+   "A": "partly",
+   "B": "correct"
+  },
+  "g071": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g072": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g073": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g074": {
+   "B": "correct",
+   "A": "correct"
+  },
+  "g075": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g076": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g077": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g078": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g079": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g080": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g081": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g082": {
+   "A": "correct",
+   "B": "partly",
+   "note": "Answer B doesn't mention units."
+  },
+  "g083": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g084": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g085": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "g086": {
+   "A": "correct",
+   "B": "wrong"
+  },
+  "g087": {
+   "A": "partly",
+   "B": "correct"
+  },
+  "g088": {
+   "A": "correct",
+   "B": "partly"
+  }
+ }
+}
