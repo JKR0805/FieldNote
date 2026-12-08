@@ -141,7 +141,8 @@ wrong citations, wrong abstentions.
   600 tokens.
 - Holdout run records are marked dirty: the runner writes the access log before recording the
   git state. Earlier records have commit "unknown".
-- The hash proves the holdout was not edited, not that nobody read it.
+- The hash proves the holdout was not edited, not that nobody read it; the holdout file and
+  its drafts are committed in plain text (see `docs/threat_model.md`, T5).
 
 ## 10. Still to produce (plan checklist)
 
@@ -153,7 +154,7 @@ wrong citations, wrong abstentions.
 | Chunking comparison | done (section 4.5) |
 | `parser_comparison.md` (plan 1.5; Docling vs PyMuPDF on 30 pages) | done: PyMuPDF kept |
 | 20 extracted tables checked by hand (plan 1.4) | done (section 4.3) |
-| `threat_model.md` | not started |
+| `threat_model.md` | done; end-to-end injection test with the real model pending |
 | Storage footprint, per-stage latency, cost table | partial |
 | Failure gallery | not started |
 | `notebooks/visual_index_job.ipynb` | not started |

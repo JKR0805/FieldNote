@@ -1,6 +1,7 @@
 """Structured generation: answer + evidence IDs + insufficiency flag."""
 
 import json
+import re
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
@@ -28,9 +29,12 @@ class GenResult(BaseModel):
     calls: int = 0
 
 
+_TAG = re.compile(r"<\s*(/?)\s*evidence", re.IGNORECASE)
+
+
 def _safe(text: str) -> str:
-    """Stop evidence text from closing its own delimiter."""
-    return text.replace("</evidence", "&lt;/evidence")
+    """Stop evidence text from opening or closing an evidence delimiter (any case or spacing)."""
+    return _TAG.sub(lambda m: f"&lt;{m.group(1)}evidence", text)
 
 
 def build_parts(question: str, evidence: list[EvidenceItem]) -> list[Part]:
