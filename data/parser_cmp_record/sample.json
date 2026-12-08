@@ -1,0 +1,122 @@
+[
+ {
+  "group": "table",
+  "key": "nist-hb105-2__p0016"
+ },
+ {
+  "group": "table",
+  "key": "nist-hb105-2__p0017"
+ },
+ {
+  "group": "table",
+  "key": "doe-hdbk-1011-v1__p0114"
+ },
+ {
+  "group": "table",
+  "key": "doe-hdbk-1017-v2__p0099"
+ },
+ {
+  "group": "table",
+  "key": "nasa-hdbk-4002b__p0130"
+ },
+ {
+  "group": "table",
+  "key": "nasa-hdbk-4002b__p0118"
+ },
+ {
+  "group": "table",
+  "key": "nasa-hdbk-4002b__p0105"
+ },
+ {
+  "group": "table",
+  "key": "usgs-ofr00-213__p0043"
+ },
+ {
+  "group": "figure",
+  "key": "faa-powered-parachute__p0060"
+ },
+ {
+  "group": "figure",
+  "key": "faa-h-8083-5__p0159"
+ },
+ {
+  "group": "figure",
+  "key": "nasa-msfc-hdbk-3697__p0020"
+ },
+ {
+  "group": "figure",
+  "key": "doe-hdbk-1018-v2__p0055"
+ },
+ {
+  "group": "figure",
+  "key": "faa-weight-balance__p0053"
+ },
+ {
+  "group": "figure",
+  "key": "doe-hdbk-1016-v1__p0085"
+ },
+ {
+  "group": "figure",
+  "key": "usgs-tm3-b10__p0020"
+ },
+ {
+  "group": "figure",
+  "key": "doe-hdbk-1013-v2__p0164"
+ },
+ {
+  "group": "random",
+  "key": "doe-hdbk-1012-v3__p0065"
+ },
+ {
+  "group": "random",
+  "key": "faa-amt-powerplant__p0036"
+ },
+ {
+  "group": "random",
+  "key": "usgs-ofr00-213__p0046"
+ },
+ {
+  "group": "random",
+  "key": "doe-hdbk-1014-v1__p0135"
+ },
+ {
+  "group": "random",
+  "key": "faa-h-8083-21__p0028"
+ },
+ {
+  "group": "random",
+  "key": "doe-hdbk-1013-v1__p0023"
+ },
+ {
+  "group": "random",
+  "key": "doe-hdbk-1012-v1__p0095"
+ },
+ {
+  "group": "random",
+  "key": "faa-h-8083-21__p0202"
+ },
+ {
+  "group": "scanned",
+  "key": "usgs-twri3-a13__p0031"
+ },
+ {
+  "group": "scanned",
+  "key": "usgs-twri3-a13__p0036"
+ },
+ {
+  "group": "scanned",
+  "key": "usgs-twri3-a13__p0007"
+ },
+ {
+  "group": "scanned",
+  "key": "usgs-twri3-a13__p0023"
+ },
+ {
+  "group": "image-only",
+  "key": "doe-hdbk-1012-v1__p0131"
+ },
+ {
+  "group": "image-only",
+  "key": "doe-hdbk-1012-v1__p0119"
+ }
+]

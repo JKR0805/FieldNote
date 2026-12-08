@@ -117,6 +117,10 @@ wrong citations, wrong abstentions.
   page fragments as about 185k "figures"; 30 of 57 dev figure, table and multi-page evidence
   pages had no detected figure. Whole-page prompt `page-v1` (`answer/prompt.py`); with the crop
   prompt the model copied the page text. All 4,739 pages captioned, so coverage is complete.
+- **PyMuPDF, not Docling, is the parser** (`docs/parser_comparison.md`): on 30 judged pages
+  Docling had the better reading order on all 8 table pages and read scans better, but dropped
+  the text inside figures on all 8 figure pages and ran about 26 times slower (7.1 s vs 0.27 s
+  per page on CPU).
 - **Tables come from PyMuPDF `find_tables`, not Docling,** written to a separate file so the
   text indexes (already evaluated on the holdout) are unchanged; a rerun of dev BM25 matched
   every ranking.
@@ -147,7 +151,7 @@ wrong citations, wrong abstentions.
 | Caption vs page-image comparison with intervals | after captions |
 | Answer generation, citation validation, abstention evaluation | not started |
 | Chunking comparison | done (section 4.5) |
-| `parser_comparison.md` (plan 1.5; Docling vs PyMuPDF on 30 pages) | not started |
+| `parser_comparison.md` (plan 1.5; Docling vs PyMuPDF on 30 pages) | done: PyMuPDF kept |
 | 20 extracted tables checked by hand (plan 1.4) | done (section 4.3) |
 | `threat_model.md` | not started |
 | Storage footprint, per-stage latency, cost table | partial |

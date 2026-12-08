@@ -1,0 +1,169 @@
+{
+ "reviewer": "Janaki Ram",
+ "exported": "2026-12-08T13:14:33.293Z",
+ "decisions": {
+  "nist-hb105-2__p0016": {
+   "order": "docling",
+   "tables": "same",
+   "missing": "same"
+  },
+  "nist-hb105-2__p0017": {
+   "order": "docling",
+   "tables": "same",
+   "missing": "same"
+  },
+  "doe-hdbk-1011-v1__p0114": {
+   "order": "docling",
+   "tables": "same",
+   "missing": "same"
+  },
+  "doe-hdbk-1017-v2__p0099": {
+   "order": "docling",
+   "tables": "docling",
+   "missing": "same"
+  },
+  "nasa-hdbk-4002b__p0130": {
+   "order": "docling",
+   "tables": "same",
+   "missing": "same"
+  },
+  "nasa-hdbk-4002b__p0118": {
+   "order": "docling",
+   "tables": "same",
+   "missing": "same"
+  },
+  "nasa-hdbk-4002b__p0105": {
+   "order": "docling",
+   "tables": "same",
+   "missing": "same"
+  },
+  "usgs-ofr00-213__p0043": {
+   "order": "docling",
+   "tables": "docling",
+   "missing": "same"
+  },
+  "faa-powered-parachute__p0060": {
+   "order": "docling",
+   "tables": "na",
+   "missing": "pymupdf",
+   "note": "Docling drops image text"
+  },
+  "faa-h-8083-5__p0159": {
+   "order": "same",
+   "tables": "na",
+   "missing": "pymupdf",
+   "note": "Docling drops image text"
+  },
+  "nasa-msfc-hdbk-3697__p0020": {
+   "tables": "same",
+   "order": "same",
+   "missing": "pymupdf",
+   "note": "Docling drops image text"
+  },
+  "doe-hdbk-1018-v2__p0055": {
+   "order": "same",
+   "tables": "na",
+   "missing": "pymupdf",
+   "note": "Docling drops image text"
+  },
+  "faa-weight-balance__p0053": {
+   "tables": "same",
+   "order": "same",
+   "missing": "pymupdf",
+   "note": "Docling drops image text"
+  },
+  "doe-hdbk-1016-v1__p0085": {
+   "missing": "pymupdf",
+   "order": "same",
+   "tables": "na",
+   "note": "Docling drops image text"
+  },
+  "usgs-tm3-b10__p0020": {
+   "missing": "pymupdf",
+   "note": "Docling drops image text",
+   "order": "same",
+   "tables": "na"
+  },
+  "doe-hdbk-1013-v2__p0164": {
+   "tables": "na",
+   "order": "same",
+   "missing": "pymupdf",
+   "note": "Docling drops image text"
+  },
+  "doe-hdbk-1012-v3__p0065": {
+   "missing": "pymupdf",
+   "note": "Docling drops formula",
+   "order": "same",
+   "tables": "na"
+  },
+  "faa-amt-powerplant__p0036": {
+   "order": "same",
+   "missing": "same",
+   "tables": "na"
+  },
+  "usgs-ofr00-213__p0046": {
+   "tables": "same",
+   "order": "same",
+   "missing": "same"
+  },
+  "doe-hdbk-1014-v1__p0135": {
+   "note": "Docling drops formulas",
+   "missing": "pymupdf",
+   "order": "same",
+   "tables": "same"
+  },
+  "faa-h-8083-21__p0028": {
+   "missing": "pymupdf",
+   "order": "docling",
+   "tables": "na"
+  },
+  "doe-hdbk-1013-v1__p0023": {
+   "tables": "na",
+   "missing": "pymupdf",
+   "order": "same",
+   "note": "Docling drops image text"
+  },
+  "doe-hdbk-1012-v1__p0095": {
+   "tables": "docling",
+   "order": "same",
+   "missing": "same"
+  },
+  "faa-h-8083-21__p0202": {
+   "order": "pymupdf",
+   "tables": "na",
+   "missing": "same",
+   "note": "Docling made up a table for index"
+  },
+  "usgs-twri3-a13__p0031": {
+   "tables": "na",
+   "order": "same",
+   "missing": "pymupdf",
+   "note": "Docling drops image text"
+  },
+  "usgs-twri3-a13__p0036": {
+   "missing": "docling",
+   "order": "same",
+   "tables": "docling"
+  },
+  "usgs-twri3-a13__p0007": {
+   "missing": "docling",
+   "order": "docling",
+   "tables": "docling"
+  },
+  "usgs-twri3-a13__p0023": {
+   "tables": "na",
+   "order": "same",
+   "missing": "docling"
+  },
+  "doe-hdbk-1012-v1__p0131": {
+   "tables": "na",
+   "order": "na",
+   "missing": "docling"
+  },
+  "doe-hdbk-1012-v1__p0119": {
+   "order": "na",
+   "tables": "na",
+   "missing": "docling"
+  }
+ }
+}
