@@ -77,6 +77,53 @@ def generate_captions(
     return existing
 
 
+def generate_page_captions(
+    pages: list[Page],
+    page_keys: list[tuple[str, int]],
+    provider: LLMProvider,
+    out_path: str | Path,
+    pages_root: str | Path,
+    max_tokens: int = 900,
+) -> list[Caption]:
+    """Caption whole page images, one caption per selected page (``block_id`` None).
+
+    Used instead of per-block crops when the parser's figure blocks are unusable as caption
+    units (PyMuPDF reports vector drawings as nothing and decorative fragments as images).
+    Resumable: pages already captioned are skipped. A provider error stops the run with
+    everything written so far kept; nothing is written for the failed page.
+    """
+    out = Path(out_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    existing = _read(out)
+    done = {(c.doc_id, c.page_no) for c in existing}
+    page_by_key = {(p.doc_id, p.page_no): p for p in pages if p.status != "failed"}
+    with open(out, "a", encoding="utf-8") as f:
+        for key in page_keys:
+            page = page_by_key.get(key)
+            if key in done or page is None:
+                continue
+            src = Path(pages_root).joinpath(*page.image_path.split("/"))
+            comp = provider.complete(
+                "", [TextPart(CAPTION_PROMPT), ImagePart(str(src))], max_tokens
+            )
+            text = comp.text.strip()
+            if not text:
+                continue
+            cap = Caption(
+                caption_id=caption_id(key[0], key[1], 0),
+                doc_id=key[0],
+                page_no=key[1],
+                block_id=None,
+                text=text,
+                model_id=provider.model_id,
+            )
+            f.write(cap.model_dump_json() + "\n")
+            f.flush()
+            existing.append(cap)
+            done.add(key)
+    return existing
+
+
 class CaptionIndex(DenseIndex):
     source = "caption"
 

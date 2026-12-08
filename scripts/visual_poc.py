@@ -62,7 +62,9 @@ def main() -> None:
     allpages = []
     import csv
 
-    accepted = {r["doc_id"] for r in csv.DictReader((ROOT / "CORPUS_MANIFEST.csv").open(encoding="utf-8"))}
+    accepted = {
+        r["doc_id"] for r in csv.DictReader((ROOT / "CORPUS_MANIFEST.csv").open(encoding="utf-8"))
+    }
     for pdf in sorted((ROOT / "data" / "pdfs").glob("*.pdf")):
         if pdf.stem not in accepted:
             continue
@@ -82,7 +84,11 @@ def main() -> None:
     stats: dict[str, dict] = {}
     # variant -> {page_key: list of vector arrays}
     vecs: dict[str, dict[tuple, list[np.ndarray]]] = {}
-    for variant, dpi, tiled in (("whole100", 100, False), ("whole150", 150, False), ("tiles150", 150, True)):
+    for variant, dpi, tiled in (
+        ("whole100", 100, False),
+        ("whole150", 150, False),
+        ("tiles150", 150, True),
+    ):
         torch.cuda.reset_peak_memory_stats()
         t0 = time.time()
         vecs[variant] = {}
@@ -135,7 +141,9 @@ def main() -> None:
         "pool": len(pool),
         "questions": len(qs),
         "stats": stats,
-        "recall": {g: {v: {k: rec(ix, v, k) for k in KS} for v in ranks} for g, ix in groups.items()},
+        "recall": {
+            g: {v: {k: rec(ix, v, k) for k in KS} for v in ranks} for g, ix in groups.items()
+        },
         "ranks": {v: ranks[v] for v in ranks},
         "qids": [q["qid"] for q in qs],
     }

@@ -16,7 +16,7 @@ dependencies = [
 # Pins matter: sentence-transformers>=6 forces transformers>=5, which breaks colpali-engine/peft;
 # colpali-engine==0.3.12 is the version the PoC validated (checkpoint needs >0.3.4, and >=0.3.13
 # drops the query prefix). Install the CUDA build of torch separately (e.g. 2.7.1+cu128).
-models = ["docling", "sentence-transformers==5.0.0", "litellm", "huggingface-hub<1.0"]
+models = ["docling", "sentence-transformers==5.0.0", "litellm==1.112.3", "huggingface-hub<1.0"]
 visual = [
   "torch==2.7.1", "transformers==4.53.3", "colpali-engine==0.3.12", "peft==0.16.0",
   "huggingface-hub<1.0",

@@ -6,7 +6,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from fieldnote.errors import ProviderTimeout
+from fieldnote.errors import ProviderQuotaExhausted, ProviderTimeout
 
 
 @dataclass(frozen=True)
@@ -53,34 +53,69 @@ def build_messages(system: str, parts: list[Part]) -> list[dict[str, Any]]:
 
 
 class LiteLLMProvider:
+    """litellm-backed provider.
+
+    ``min_interval_s`` spaces calls out (free tiers limit requests per second or minute).
+    Timeouts and connection errors are retried twice with short backoff. Rate-limit errors
+    are retried with longer backoff (5, 10, 20, 40 s); if they persist, ProviderQuotaExhausted
+    is raised so a resumable job can stop cleanly instead of writing an empty result.
+    ``last_model`` records the model name the provider reported on the last reply.
+    """
+
     TIMEOUT_S = 60
     RETRIES = 2
+    RATE_LIMIT_BACKOFF_S = (5, 10, 20, 40)
 
-    def __init__(self, model: str) -> None:
+    def __init__(self, model: str, min_interval_s: float = 0.0) -> None:
+        if not model:
+            raise ValueError(
+                "no model configured (set FIELDNOTE_GEN_MODEL / FIELDNOTE_CAPTION_MODEL)"
+            )
         self.model_id = model
+        self.min_interval_s = min_interval_s
+        self.last_model = ""
+        self._last_call = 0.0
+
+    def _wait_turn(self) -> None:
+        gap = time.monotonic() - self._last_call
+        if gap < self.min_interval_s:
+            time.sleep(self.min_interval_s - gap)
+        self._last_call = time.monotonic()
 
     def complete(self, system: str, parts: list[Part], max_tokens: int) -> Completion:
         import litellm
+        from litellm.exceptions import APIConnectionError, RateLimitError, Timeout
 
-        retryable = (litellm.RateLimitError, litellm.APIConnectionError)
         messages = build_messages(system, parts)
-        for attempt in range(self.RETRIES + 1):
+        other_failures = 0
+        rate_limited = 0
+        while True:
+            self._wait_turn()
             try:
                 resp = litellm.completion(
                     model=self.model_id,
                     messages=messages,
                     max_tokens=max_tokens,
                     timeout=self.TIMEOUT_S,
+                    temperature=0,
                 )
                 break
-            except litellm.Timeout as e:
-                if attempt == self.RETRIES:
+            except RateLimitError as e:
+                if rate_limited == len(self.RATE_LIMIT_BACKOFF_S):
+                    raise ProviderQuotaExhausted(str(e)) from e
+                time.sleep(self.RATE_LIMIT_BACKOFF_S[rate_limited])
+                rate_limited += 1
+            except Timeout as e:
+                if other_failures == self.RETRIES:
                     raise ProviderTimeout(str(e)) from e
-                time.sleep(2**attempt)
-            except retryable:
-                if attempt == self.RETRIES:
+                time.sleep(2**other_failures)
+                other_failures += 1
+            except APIConnectionError:
+                if other_failures == self.RETRIES:
                     raise
-                time.sleep(2**attempt)
+                time.sleep(2**other_failures)
+                other_failures += 1
+        self.last_model = str(getattr(resp, "model", "") or "")
         usage = resp.usage
         return Completion(
             text=resp.choices[0].message.content or "",

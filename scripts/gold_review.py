@@ -72,7 +72,11 @@ render();
 
 def main(src: str, out: str) -> None:
     load_goldset(src)  # raises GoldSetError on invalid rows
-    rows = [json.loads(line) for line in Path(src).read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = [
+        json.loads(line)
+        for line in Path(src).read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     html = TEMPLATE.replace("__DATA__", json.dumps(rows, ensure_ascii=False).replace("</", "<\\/"))
     Path(out).write_text(html, encoding="utf-8")
     print(f"wrote {out} ({len(rows)} questions)")

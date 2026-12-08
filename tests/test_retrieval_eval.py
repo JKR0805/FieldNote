@@ -2,11 +2,10 @@ import pytest
 
 pytest.importorskip("evalforge")
 
-from fakes import StubSearcher  # noqa: E402
-
-from fieldnote.eval.retrieval_eval import evaluate_retrieval  # noqa: E402
-from fieldnote.retrieve.search import SearchConfig  # noqa: E402
-from fieldnote.schema import Candidate, GoldQuestion, PageRef  # noqa: E402
+from fakes import StubSearcher
+from fieldnote.eval.retrieval_eval import evaluate_retrieval
+from fieldnote.retrieve.search import SearchConfig
+from fieldnote.schema import Candidate, GoldQuestion, PageRef
 
 
 def gq(qid: str, modality: str, pages: list[tuple[str, int]]) -> GoldQuestion:

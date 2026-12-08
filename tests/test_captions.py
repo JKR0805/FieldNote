@@ -21,3 +21,16 @@ def test_resumable_and_indexed(tmp_path: Path, scanned_pdf: Path) -> None:
     idx.build_captions(caps, blocks)
     hit = idx.search(caps[0].text, 1)[0]
     assert hit.source == "caption" and hit.item_id == "s:p1:cap0" and hit.bbox is not None
+
+
+def test_page_captions_resumable(tmp_path: Path, scanned_pdf: Path) -> None:
+    from fieldnote.index.captions import generate_page_captions
+
+    pages = render_pages(scanned_pdf, "s", tmp_path / "pages" / "s", dpi=72)
+    prov = FakeProvider(lambda system, parts: "A page with a grey square.")
+    out = tmp_path / "page_captions.jsonl"
+    keys = [("s", 1), ("s", 99)]  # unknown pages are skipped
+    caps = generate_page_captions(pages, keys, prov, out, tmp_path / "pages")
+    assert [c.caption_id for c in caps] == ["s:p1:cap0"] and caps[0].block_id is None
+    again = generate_page_captions(pages, keys, prov, out, tmp_path / "pages")
+    assert prov.calls == 1 and len(again) == 1

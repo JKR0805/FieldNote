@@ -19,3 +19,7 @@ class GoldSetError(FieldnoteError):
 
 class ProviderTimeout(FieldnoteError):
     """The LLM provider timed out after retries."""
+
+
+class ProviderQuotaExhausted(FieldnoteError):
+    """The provider kept refusing with rate-limit errors; stop and resume later."""

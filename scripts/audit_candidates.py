@@ -18,18 +18,20 @@ ROOT = Path(__file__).resolve().parents[1]
 UA = "Mozilla/5.0 (compatible; fieldnote-corpus-audit/0.1)"
 
 MARKERS = {
-    "copyright": re.compile(r"(?:©|\(c\)\s*\d{4}|copyright)", re.I),
+    "copyright": re.compile(r"(?:©|\(c\)\s*\d{4}|copyright)", re.IGNORECASE),
     "permission": re.compile(
         r"(?:used with permission|with permission|by permission|reprinted|reproduced (?:with|by)|"
-        r"permission (?:of|from))", re.I),
-    "courtesy": re.compile(r"courtesy(?: of|:)", re.I),
-    "trademark": re.compile(r"(?:®|™|registered trademark)", re.I),
+        r"permission (?:of|from))",
+        re.IGNORECASE,
+    ),
+    "courtesy": re.compile(r"courtesy(?: of|:)", re.IGNORECASE),
+    "trademark": re.compile(r"(?:®|™|registered trademark)", re.IGNORECASE),
 }
 AGENCY = re.compile(
     r"(Federal Aviation Administration|Department of Transportation|National Institute of "
     r"Standards|Department of Commerce|National Aeronautics and Space|Department of Energy|"
     r"Geological Survey|Department of the Interior|Army Corps of Engineers|Marshall Space Flight)",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -87,7 +89,11 @@ def main() -> int:
             did = row["doc_id"]
             if (only and did not in only) or done.get(did, {}).get("status") == "ok":
                 continue
-            rec: dict[str, object] = {"doc_id": did, "publisher": row["publisher"], "url": row["url"]}
+            rec: dict[str, object] = {
+                "doc_id": did,
+                "publisher": row["publisher"],
+                "url": row["url"],
+            }
             target = pdfs / f"{did}.pdf"
             try:
                 if not target.exists():
@@ -111,7 +117,9 @@ def main() -> int:
                 rec["error"] = f"{type(e).__name__}: {e}"
                 print(did, "ERROR", rec["error"], flush=True)
             done[did] = rec
-            out_path.write_text("".join(json.dumps(v) + "\n" for v in done.values()), encoding="utf-8")
+            out_path.write_text(
+                "".join(json.dumps(v) + "\n" for v in done.values()), encoding="utf-8"
+            )
     return 0
 
 

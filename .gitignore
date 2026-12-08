@@ -16,3 +16,5 @@ data/poc/vec/
 data/vectors/
 *.log
 !data/gold/holdout_access.log
+.env
+.env.*

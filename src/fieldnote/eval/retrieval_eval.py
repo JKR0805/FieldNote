@@ -77,7 +77,7 @@ def _retriever_config(cfg: SearchConfig) -> RetrieverConfig:
     kind = "rerank" if cfg.rerank else ("hybrid" if len(cfg.use) > 1 else cfg.use[0])
     # Fieldnote sources (visual, caption) have no EvalForge type; the full config is the identity.
     ef_type = kind if kind in ("bm25", "dense", "hybrid", "rerank") else "hybrid"
-    return RetrieverConfig(type=ef_type, params={"fieldnote_search": cfg.model_dump(mode="json")})  # type: ignore[arg-type]
+    return RetrieverConfig(type=ef_type, params={"fieldnote_search": cfg.model_dump(mode="json")})
 
 
 def evaluate_retrieval(

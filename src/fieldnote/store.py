@@ -11,6 +11,8 @@ class ParsedStore(Protocol):
 
     def page(self, doc_id: str, page_no: int) -> Page | None: ...
 
+    def all_pages(self) -> list[Page]: ...
+
 
 class MemoryParsedStore:
     def __init__(self, chunks: list[Chunk], pages: list[Page]) -> None:
