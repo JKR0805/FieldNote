@@ -133,7 +133,7 @@ class GoldQuestion(_M):
 
 
 class Candidate(_M):
-    source: Literal["bm25", "dense", "visual", "caption", "fused", "rerank"]
+    source: Literal["bm25", "dense", "visual", "caption", "table", "fused", "rerank"]
     item_id: str
     doc_id: str
     page_no: int

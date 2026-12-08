@@ -34,3 +34,21 @@ def test_page_captions_resumable(tmp_path: Path, scanned_pdf: Path) -> None:
     assert [c.caption_id for c in caps] == ["s:p1:cap0"] and caps[0].block_id is None
     again = generate_page_captions(pages, keys, prov, out, tmp_path / "pages")
     assert prov.calls == 1 and len(again) == 1
+
+
+def test_page_captions_skip_failed_page(tmp_path: Path, scanned_pdf: Path) -> None:
+    from fieldnote.index.captions import generate_page_captions
+
+    pages = render_pages(scanned_pdf, "s", tmp_path / "pages" / "s", dpi=72)
+
+    def boom(system: str, parts: list[object]) -> str:
+        raise RuntimeError("CUDA error: out of memory")
+
+    failed: list[str] = []
+    out = tmp_path / "page_captions.jsonl"
+    caps = generate_page_captions(
+        pages, [("s", 1)], FakeProvider(boom), out, tmp_path / "pages", failed=failed
+    )
+    assert caps == [] and len(failed) == 1 and "out of memory" in failed[0]
+    ok = FakeProvider(lambda system, parts: "A grey square.")
+    assert len(generate_page_captions(pages, [("s", 1)], ok, out, tmp_path / "pages")) == 1

@@ -123,7 +123,14 @@ def index_captions(
                     keys = sorted(random.Random(seed).sample(keys, min(sample, len(keys))))
                 if limit:
                     keys = keys[:limit]
-            caps = generate_page_captions(pages, keys, provider, out, paths.pages_dir())
+            failed: list[str] = []
+            caps = generate_page_captions(
+                pages, keys, provider, out, paths.pages_dir(), failed=failed
+            )
+            if failed:
+                typer.echo(f"{len(failed)} pages failed (rerun to retry them):", err=True)
+                for f in failed:
+                    typer.echo(f"  {f}", err=True)
         elif unit == "block":
             caps = generate_captions(
                 pages, blocks, provider, paths.index_dir() / "captions.jsonl", paths.pages_dir()
@@ -145,6 +152,40 @@ def _read_captions(path: Path) -> list[Caption]:
     return [
         Caption.model_validate_json(x) for x in path.read_text("utf-8").splitlines() if x.strip()
     ]
+
+
+@index_app.command("tables")
+def index_tables() -> None:
+    """Extract tables with PyMuPDF find_tables (tables_pymupdf.jsonl) and build the table index.
+
+    Does not touch blocks, chunks or the text indexes."""
+    import re
+
+    from fieldnote.index.bm25 import TableIndex
+    from fieldnote.ingest.tables_pymupdf import extract_tables, table_chunks
+    from fieldnote.schema import Block, Table
+
+    tables: list[Table] = []
+    titles: dict[tuple[str, int], str] = {}
+    title_re = re.compile(r"\s*Table\s+[A-Z0-9]")
+    for d in sorted(p for p in paths.parsed_dir().iterdir() if p.is_dir()):
+        pdf = paths.pdfs_dir() / f"{d.name}.pdf"
+        out = d / "tables_pymupdf.jsonl"
+        if out.exists():
+            got = [Table.model_validate_json(x) for x in out.read_text("utf-8").splitlines() if x]
+        else:
+            got = extract_tables(pdf, d.name)
+            out.write_text("".join(t.model_dump_json() + "\n" for t in got), "utf-8")
+        tables += got
+        for x in (d / "blocks.jsonl").read_text("utf-8").splitlines():
+            b = Block.model_validate_json(x)
+            if b.type == "caption" and title_re.match(b.text):
+                key = (b.doc_id, b.page_no)
+                titles[key] = (titles.get(key, "") + " " + b.text.replace("\n", " ")).strip()
+        typer.echo(f"{d.name}: {len(got)} tables")
+    chunks = table_chunks(tables, titles)
+    TableIndex.build(chunks).save(paths.index_dir() / "table_bm25.pkl")
+    typer.echo(f"table index: {len(chunks)} tables on {len({c.pages[0] for c in chunks})} pages")
 
 
 @index_app.command("visual-export")

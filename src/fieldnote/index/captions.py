@@ -7,6 +7,7 @@ from qdrant_client import QdrantClient
 
 from fieldnote.answer.prompt import CAPTION_PROMPT, PAGE_CAPTION_PROMPT
 from fieldnote.answer.provider import ImagePart, LLMProvider, TextPart
+from fieldnote.errors import ProviderQuotaExhausted
 from fieldnote.ids import caption_id
 from fieldnote.index.dense import DenseIndex, TextEncoder
 from fieldnote.ingest.render import points_to_pixels
@@ -84,16 +85,20 @@ def generate_page_captions(
     out_path: str | Path,
     pages_root: str | Path,
     max_tokens: int = 600,
+    failed: list[str] | None = None,
+    max_failures: int = 25,
 ) -> list[Caption]:
     """Caption whole page images, one caption per selected page (``block_id`` None).
 
     Used instead of per-block crops when the parser's figure blocks are unusable as caption
     units (PyMuPDF reports vector drawings as nothing and decorative fragments as images).
-    Resumable: pages already captioned are skipped. A provider error stops the run with
-    everything written so far kept; nothing is written for the failed page.
+    Resumable: pages already captioned are skipped. A provider error on one page is recorded
+    in ``failed`` and the run continues (nothing is written for that page, so a rerun retries
+    it); after ``max_failures`` errors, or on ProviderQuotaExhausted, the run stops.
     """
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
+    failed = failed if failed is not None else []
     existing = _read(out)
     done = {(c.doc_id, c.page_no) for c in existing}
     page_by_key = {(p.doc_id, p.page_no): p for p in pages if p.status != "failed"}
@@ -103,9 +108,17 @@ def generate_page_captions(
             if key in done or page is None:
                 continue
             src = Path(pages_root).joinpath(*page.image_path.split("/"))
-            comp = provider.complete(
-                "", [TextPart(PAGE_CAPTION_PROMPT), ImagePart(str(src))], max_tokens
-            )
+            try:
+                comp = provider.complete(
+                    "", [TextPart(PAGE_CAPTION_PROMPT), ImagePart(str(src))], max_tokens
+                )
+            except ProviderQuotaExhausted:
+                raise
+            except Exception as e:  # one bad page must not end an overnight run
+                failed.append(f"{key[0]}#{key[1]}: {type(e).__name__}: {str(e)[:200]}")
+                if len(failed) >= max_failures:
+                    raise
+                continue
             text = comp.text.strip()
             if not text:
                 continue

@@ -63,6 +63,7 @@ def test_persistent_rate_limit_raises_quota(
         LiteLLMProvider("mistral/m").complete("", [TextPart("hi")], 10)
 
 
-def test_empty_model_rejected() -> None:
+def test_empty_model_fails_on_call_not_construction() -> None:
+    p = LiteLLMProvider("")  # retrieval-only runtimes build a provider they never call
     with pytest.raises(ValueError):
-        LiteLLMProvider("")
+        p.complete("", [TextPart("hi")], 10)

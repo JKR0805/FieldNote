@@ -65,12 +65,9 @@ class LiteLLMProvider:
     TIMEOUT_S = 60
     RETRIES = 2
     RATE_LIMIT_BACKOFF_S = (5, 10, 20, 40)
+    SERVER_ERROR_BACKOFF_S = (10, 30)
 
     def __init__(self, model: str, min_interval_s: float = 0.0) -> None:
-        if not model:
-            raise ValueError(
-                "no model configured (set FIELDNOTE_GEN_MODEL / FIELDNOTE_CAPTION_MODEL)"
-            )
         self.model_id = model
         self.min_interval_s = min_interval_s
         self.last_model = ""
@@ -83,8 +80,18 @@ class LiteLLMProvider:
         self._last_call = time.monotonic()
 
     def complete(self, system: str, parts: list[Part], max_tokens: int) -> Completion:
+        if not self.model_id:
+            raise ValueError(
+                "no model configured (set FIELDNOTE_GEN_MODEL / FIELDNOTE_CAPTION_MODEL)"
+            )
         import litellm
-        from litellm.exceptions import APIConnectionError, RateLimitError, Timeout
+        from litellm.exceptions import (
+            APIConnectionError,
+            InternalServerError,
+            RateLimitError,
+            ServiceUnavailableError,
+            Timeout,
+        )
 
         messages = build_messages(system, parts)
         other_failures = 0
@@ -114,6 +121,12 @@ class LiteLLMProvider:
                 if other_failures == self.RETRIES:
                     raise
                 time.sleep(2**other_failures)
+                other_failures += 1
+            except (InternalServerError, ServiceUnavailableError):
+                # e.g. a local server running out of GPU memory; give it time to recover
+                if other_failures == self.RETRIES:
+                    raise
+                time.sleep(self.SERVER_ERROR_BACKOFF_S[other_failures])
                 other_failures += 1
         self.last_model = str(getattr(resp, "model", "") or "")
         usage = resp.usage

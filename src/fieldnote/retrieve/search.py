@@ -15,7 +15,7 @@ from fieldnote.schema import Candidate
 class SearchConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    use: list[Literal["bm25", "dense", "visual", "caption"]]
+    use: list[Literal["bm25", "dense", "visual", "caption", "table"]]
     per_source_k: int = 50
     rrf_k: int = 60
     final_k: int = 10

@@ -61,6 +61,12 @@ def build_runtime(
             device = "cuda" if torch.cuda.is_available() else "cpu"
             searchers[name] = VisualIndex(client, ColQwenEncoder(device=device))
             counts[name] = qdrant_store.count(client, "visual")
+        elif name == "table":
+            from fieldnote.index.bm25 import TableIndex
+
+            tidx = TableIndex.load(paths.index_dir() / "table_bm25.pkl")
+            searchers[name] = tidx
+            counts[name] = len(tidx.chunks)
         elif name == "caption":
             from fieldnote.index.captions import CaptionIndex
             from fieldnote.index.dense import SentenceTransformerEncoder

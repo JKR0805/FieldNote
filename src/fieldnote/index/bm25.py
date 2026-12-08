@@ -3,6 +3,7 @@
 import pickle
 import re
 from pathlib import Path
+from typing import Literal
 
 from rank_bm25 import BM25Okapi
 
@@ -17,6 +18,7 @@ def tokenize(text: str) -> list[str]:
 
 class BM25Index:
     source = "bm25"
+    _cand_source: Literal["bm25", "table"] = "bm25"
 
     def __init__(self, chunks: list[Chunk], tokens: list[list[str]]) -> None:
         self.chunks = chunks
@@ -47,7 +49,7 @@ class BM25Index:
         )
         return [
             Candidate(
-                source="bm25",
+                source=self._cand_source,
                 item_id=self.chunks[i].chunk_id,
                 doc_id=self.chunks[i].doc_id,
                 page_no=self.chunks[i].pages[0],
@@ -55,3 +57,10 @@ class BM25Index:
             )
             for i in order[:k]
         ]
+
+
+class TableIndex(BM25Index):
+    """BM25 over table renderings only (``source="table"``); evaluable on its own."""
+
+    source = "table"
+    _cand_source: Literal["bm25", "table"] = "table"
