@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 from qdrant_client import QdrantClient
 
-from fieldnote.answer.prompt import CAPTION_PROMPT
+from fieldnote.answer.prompt import CAPTION_PROMPT, PAGE_CAPTION_PROMPT
 from fieldnote.answer.provider import ImagePart, LLMProvider, TextPart
 from fieldnote.ids import caption_id
 from fieldnote.index.dense import DenseIndex, TextEncoder
@@ -83,7 +83,7 @@ def generate_page_captions(
     provider: LLMProvider,
     out_path: str | Path,
     pages_root: str | Path,
-    max_tokens: int = 900,
+    max_tokens: int = 600,
 ) -> list[Caption]:
     """Caption whole page images, one caption per selected page (``block_id`` None).
 
@@ -104,7 +104,7 @@ def generate_page_captions(
                 continue
             src = Path(pages_root).joinpath(*page.image_path.split("/"))
             comp = provider.complete(
-                "", [TextPart(CAPTION_PROMPT), ImagePart(str(src))], max_tokens
+                "", [TextPart(PAGE_CAPTION_PROMPT), ImagePart(str(src))], max_tokens
             )
             text = comp.text.strip()
             if not text:

@@ -72,6 +72,10 @@ def index_captions(
         str, typer.Option(help="page: one caption per page image; block: per figure/table crop.")
     ] = "page",
     limit: Annotated[int, typer.Option(help="Stop after this many new captions (0 = all).")] = 0,
+    sample: Annotated[
+        int, typer.Option(help="Caption a seeded random sample of N uncaptioned pages.")
+    ] = 0,
+    seed: int = 0,
     build: Annotated[bool, typer.Option(help="Build the caption index afterwards.")] = True,
 ) -> None:
     """Generate captions (resumable), then index them."""
@@ -96,11 +100,29 @@ def index_captions(
     pages = store.all_pages()
     try:
         if unit == "page":
+            from fieldnote.answer.prompt import PAGE_CAPTION_PROMPT_VERSION
+
             out = paths.index_dir() / "page_captions.jsonl"
+            meta = out.with_suffix(".meta.json")
+            info = {
+                "model": s.caption_model,
+                "prompt": PAGE_CAPTION_PROMPT_VERSION,
+                "max_tokens": 600,
+            }
+            if meta.exists() and json.loads(meta.read_text("utf-8")) != info:
+                raise typer.BadParameter(f"{out} was made with different settings: {meta}")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            meta.write_text(json.dumps(info, indent=1), "utf-8")
             keys = [(p.doc_id, p.page_no) for p in pages]
-            if limit:
+            if limit or sample:
+                import random
+
                 done = {(c.doc_id, c.page_no) for c in _read_captions(out)}
-                keys = [k for k in keys if k not in done][:limit]
+                keys = [k for k in keys if k not in done]
+                if sample:
+                    keys = sorted(random.Random(seed).sample(keys, min(sample, len(keys))))
+                if limit:
+                    keys = keys[:limit]
             caps = generate_page_captions(pages, keys, provider, out, paths.pages_dir())
         elif unit == "block":
             caps = generate_captions(
