@@ -7,7 +7,9 @@ EvalForge run records in `runs/` (not committed); run IDs are given for each.
 ## 1. Question and answer in brief
 
 - Does retrieving page images directly beat indexing VLM captions of those pages, on questions
-  whose answer lives in a figure or table? *(pending: caption runs)*
+  whose answer lives in a figure or table? Yes at rank 1: on the holdout, page images beat
+  captions on figure and table questions by 0.35 recall@1 [0.12, 0.54]; within the top 10 the
+  two are close.
 - Short answer so far: page-image retrieval (ColQwen2) is ahead of every text configuration on
   every question type, on dev and on the sealed holdout.
 
@@ -67,7 +69,7 @@ a reference list) that `find_tables` reads as tables because of dot leaders and 
 Of the 11 data tables, 5 were correct, 5 had minor errors and 1 was wrong. Multi-level headers
 and spanning cells are the usual failure: the grid flattens them.
 
-### 4.4 Caption-only vs page image on visual questions (dev done; holdout pending)
+### 4.4 Caption-only vs page image on visual questions (done)
 
 One caption per page (qwen2.5vl:7b, prompt `page-v1`, max 600 tokens), embedded with the same
 dense model as the text. Dev recall@1 / recall@10 by type (n: text 27, table 18, figure 21,
@@ -97,6 +99,34 @@ Paired differences on visual questions (figure + table, n=39), 95% bootstrap CI:
   (+0.07 [+0.01, +0.15]).
 
 Runs ebfd123f (caption), 1e405b23 (hybrid + caption), commit 5b468bd, clean.
+
+**Holdout, one pass each** (n: text 18, table 12, figure 14, multi-page 6), recall@1 / recall@10:
+
+| Config | Text | Table | Figure | Multi-page | All (n=50) |
+|---|---|---|---|---|---|
+| Caption only | .50 / .83 | .58 / 1.00 | .57 / .93 | .17 / .67 | .50 / .88 |
+| Hybrid (BM25 + dense) | .67 / 1.00 | .50 / .83 | .29 / .57 | .42 / 1.00 | .49 / .84 |
+| Hybrid + caption | .72 / 1.00 | .58 / .92 | .36 / .71 | .25 / .83 | .53 / .88 |
+| Page image | .83 / 1.00 | .92 / 1.00 | .93 / 1.00 | .50 / .92 | .84 / .99 |
+
+Visual questions (figure + table, n=26), 95% bootstrap CI:
+
+| Comparison | recall@1 | recall@10 |
+|---|---|---|
+| Caption − page image | −0.35 [−0.54, −0.12] | −0.04 [−0.12, 0.00] |
+| Caption − hybrid text | +0.19 [−0.08, +0.46] | +0.27 [+0.12, +0.46] |
+| Hybrid + caption − hybrid | +0.08 [−0.08, +0.23] | +0.12 [0.00, +0.23] |
+
+- **The holdout confirms the main answer, more strongly at rank 1:** page images beat captions
+  on visual questions (−0.35 recall@1, interval excludes zero). Within the top 10 captions
+  nearly catch up (.96 vs 1.00), so captions find the right page but rank it lower.
+- **Captions still help text retrieval** on visual questions within the top 10 (+0.27). At rank
+  1 the holdout gain is smaller than on dev and the interval includes zero.
+- The dev finding that fusing captions hurts text questions did not repeat (holdout text
+  recall@1 .67 → .72 with captions); with 18 text questions, neither is reliable.
+
+Runs fc051936 (caption), 1c435a49 (hybrid + caption), commit 6e276ac (marked dirty because of
+the access log, see section 9).
 
 ### 4.5 Chunking strategy (done, dev only)
 
@@ -178,7 +208,7 @@ wrong citations, wrong abstentions.
 | Item | State |
 |---|---|
 | Caption index, caption-only and hybrid+caption runs | done on dev (section 4.4) |
-| Caption vs page-image comparison with intervals | dev done; holdout pass pending |
+| Caption vs page-image comparison with intervals | done (section 4.4) |
 | Answer generation, citation validation, abstention evaluation | not started |
 | Chunking comparison | done (section 4.5) |
 | `parser_comparison.md` (plan 1.5; Docling vs PyMuPDF on 30 pages) | done: PyMuPDF kept |

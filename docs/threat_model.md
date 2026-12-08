@@ -153,8 +153,7 @@ This is the main practical risk: a fluent answer with a citation that does not s
 - **Pinned and unpinned dependencies:**
   - Model revisions and the core Python packages are pinned (see the run records and
     `pyproject.toml`).
-  - The Compose file uses `qdrant/qdrant:latest`. It should be pinned to a version or digest
-    before anyone else runs it.
+  - The Compose file pins Qdrant to `v1.20.3` by digest, matching `qdrant-client==1.20.0`.
   - Docling was kept in a separate environment for the parser comparison, so it could not
     change the main stack.
 
@@ -167,7 +166,6 @@ This is the main practical risk: a fluent answer with a citation that does not s
 ## Open items
 
 1. End-to-end injection test with the real local model (T1). *(pending)*
-2. Pin the Qdrant image in `docker-compose.yml` (T7).
-3. If uploads or remote access are ever added, this model no longer holds. That would need
+2. If uploads or remote access are ever added, this model no longer holds. That would need
    authentication, upload scanning, rate limits, and treating image-borne injection (T2) as a
    real threat.

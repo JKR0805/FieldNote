@@ -9,7 +9,7 @@ description = "Multimodal technical knowledge assistant"
 requires-python = ">=3.11"
 dependencies = [
   "pydantic>=2", "typer", "pyyaml", "numpy", "pillow", "pymupdf", "httpx",
-  "rank-bm25", "qdrant-client", "fastapi", "uvicorn",
+  "rank-bm25", "qdrant-client==1.20.0", "fastapi", "uvicorn",
 ]
 
 [project.optional-dependencies]
