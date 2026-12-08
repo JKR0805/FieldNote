@@ -67,9 +67,36 @@ a reference list) that `find_tables` reads as tables because of dot leaders and 
 Of the 11 data tables, 5 were correct, 5 had minor errors and 1 was wrong. Multi-level headers
 and spanning cells are the usual failure: the grid flattens them.
 
-### 4.4 Caption-only vs page image on visual questions *(pending: the central comparison)*
+### 4.4 Caption-only vs page image on visual questions (dev done; holdout pending)
 
-Caption only, hybrid + caption; recall by type with paired bootstrap intervals; holdout once.
+One caption per page (qwen2.5vl:7b, prompt `page-v1`, max 600 tokens), embedded with the same
+dense model as the text. Dev recall@1 / recall@10 by type (n: text 27, table 18, figure 21,
+multi-page 9):
+
+| Config | Text | Table | Figure | Multi-page | All (n=75) |
+|---|---|---|---|---|---|
+| Caption only | .19 / .52 | .78 / .89 | .48 / .81 | .33 / .56 | .43 / .69 |
+| Hybrid (BM25 + dense) | .81 / .96 | .33 / .78 | .24 / .52 | .44 / .94 | .49 / .79 |
+| Hybrid + caption | .52 / .96 | .50 / .89 | .38 / .67 | .39 / 1.00 | .46 / .87 |
+| Page image | .89 / 1.00 | .83 / 1.00 | .81 / 1.00 | .50 / 1.00 | .81 / 1.00 |
+
+Paired differences on visual questions (figure + table, n=39), 95% bootstrap CI:
+
+| Comparison | recall@1 | recall@10 |
+|---|---|---|
+| Caption − page image | −0.21 [−0.41, 0.00] | −0.15 [−0.28, −0.05] |
+| Caption − hybrid text | +0.33 [+0.13, +0.51] | +0.21 [+0.03, +0.38] |
+| Hybrid + caption − hybrid | +0.15 [+0.03, +0.28] | +0.13 [+0.03, +0.23] |
+
+- **Captions help text retrieval on visual questions** clearly, alone or fused.
+- **Page images are still ahead of captions.** The gap is clear for recall@10. For recall@1 the
+  interval reaches zero. Most of the gap is on figures (.48 vs .81 recall@1); on tables they are
+  close (.78 vs .83).
+- **Fusing captions with text costs on text questions** (recall@1 .81 → .52), so on all 75
+  questions hybrid + caption is no better at rank 1 (−0.03 [−0.14, +0.07]) but better at rank 10
+  (+0.07 [+0.01, +0.15]).
+
+Runs ebfd123f (caption), 1e405b23 (hybrid + caption), commit 5b468bd, clean.
 
 ### 4.5 Chunking strategy (done, dev only)
 
@@ -100,7 +127,9 @@ Which sufficiency rule was used and why (plan section 5).
 
 - Hardware: Windows 11 laptop, RTX 3070 Laptop (8 GB). Visual search about 2.1–4.5 s per
   query (local Qdrant brute force on CPU; GPU encoding).
-- Captioning: about 5 s per page, 4,739 pages, about 7 h on the 3070; $0 (local model).
+- Captioning: 3–4 s per page on the 3070 with the vision encoder on the GPU, 4,739 pages; $0
+  (local model). When Ollama loads the model with too little free VRAM it runs the vision
+  encoder on the CPU, and image processing goes from about 1.2 s to about 21 s per page.
 - Storage per index. *(pending)* Per-query token counts and a dated price comparison. *(pending)*
 
 ## 7. Failure gallery *(pending)*
@@ -148,8 +177,8 @@ wrong citations, wrong abstentions.
 
 | Item | State |
 |---|---|
-| Caption index, caption-only and hybrid+caption runs | captions running |
-| Caption vs page-image comparison with intervals | after captions |
+| Caption index, caption-only and hybrid+caption runs | done on dev (section 4.4) |
+| Caption vs page-image comparison with intervals | dev done; holdout pass pending |
 | Answer generation, citation validation, abstention evaluation | not started |
 | Chunking comparison | done (section 4.5) |
 | `parser_comparison.md` (plan 1.5; Docling vs PyMuPDF on 30 pages) | done: PyMuPDF kept |
