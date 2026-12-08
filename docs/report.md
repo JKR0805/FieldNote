@@ -188,10 +188,12 @@ conclusion (figure + table difference +0.32 and +0.28, both intervals above zero
 - **Seeing the page images is what answers visual questions.** On figure questions the
   text-only pipeline is right a third of the time; with the images, three quarters.
 - **On text questions the images add nothing and cost nothing.**
-- **Typical text-only failures:** the answer is in the figure, so the model declines, guesses
-  from nearby text, or reads a garbled formula (g012, g017, g043, g045).
-- **Typical multimodal failures:** misreading a value or label in an image (g019, g022, g026,
-  g086), wrong step counts (g047).
+- **Text-only failures (10 wrong):** the answer is in the figure or a table the text layer
+  garbles, so the model declines, guesses from nearby text, or reads a broken formula or value
+  (g012, g017, g019, g022, g026, g043, g045, g086).
+- **Multimodal failures (4 wrong):** a misread exponent in an image (g014: 10^5 for 10^13), a
+  wrong count of numbered steps (g047, wrong in both modes), the wrong instrument named
+  (g053, wrong in both modes), and g029.
 
 **Citations and abstention** (automatic):
 
