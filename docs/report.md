@@ -71,9 +71,24 @@ and spanning cells are the usual failure: the grid flattens them.
 
 Caption only, hybrid + caption; recall by type with paired bootstrap intervals; holdout once.
 
-### 4.5 Chunking strategy *(pending; required by the brief)*
+### 4.5 Chunking strategy (done, dev only)
 
-Layout chunking vs fixed-size chunking, dev only.
+Layout chunking (headings start chunks, section path prepended, at most 1,200 characters;
+12,492 chunks) against fixed windows (800 characters, 150 overlap; 16,197 chunks), same blocks.
+Dev n=75, recall@1 / recall@5 / mrr@10, with the paired fixed − layout difference in mrr@10:
+
+| Retriever | Layout | Fixed | Fixed − layout, mrr@10 [95% CI] |
+|---|---|---|---|
+| BM25 | .547 / .740 / .660 | .427 / .693 / .573 | −0.087 [−0.162, −0.014] |
+| Dense | .453 / .720 / .593 | .353 / .633 / .518 | −0.075 [−0.156, +0.004] |
+| Hybrid | .493 / .727 / .636 | .440 / .687 / .582 | −0.054 [−0.124, +0.018] |
+
+Layout chunking is ahead on every retriever and metric; the difference is clear for BM25 and
+borderline for the other two. The loss with fixed windows is mostly in ranking (recall@1 falls
+more than recall@5) and on figure questions (recall@5 for dense .333 → .190), where a window
+can separate a figure's caption from the text that names it. Fixed-chunk runs 004d8832,
+a24b071d, 844eebc9 (commit 79bf2ec, clean). Not evaluated on the holdout: the choice of
+chunking was made before the holdout was sealed, and this is a comparison, not a tuning step.
 
 ## 5. Answer quality *(pending)*
 
@@ -131,7 +146,7 @@ wrong citations, wrong abstentions.
 | Caption index, caption-only and hybrid+caption runs | captions running |
 | Caption vs page-image comparison with intervals | after captions |
 | Answer generation, citation validation, abstention evaluation | not started |
-| Chunking comparison | not started |
+| Chunking comparison | done (section 4.5) |
 | `parser_comparison.md` (plan 1.5; Docling vs PyMuPDF on 30 pages) | not started |
 | 20 extracted tables checked by hand (plan 1.4) | done (section 4.3) |
 | `threat_model.md` | not started |
