@@ -18,3 +18,5 @@ data/vectors/
 !data/gold/holdout_access.log
 .env
 .env.*
+.venv-*/
+data/parser_cmp/
