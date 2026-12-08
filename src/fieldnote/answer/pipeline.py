@@ -10,7 +10,7 @@ from fieldnote.answer.provider import LLMProvider
 from fieldnote.answer.sufficiency import SufficiencyConfig, retrieval_sufficient
 from fieldnote.answer.validate import numeric_supported, validate_citations
 from fieldnote.retrieve.rerank import PageReranker
-from fieldnote.retrieve.search import SearchConfig, search
+from fieldnote.retrieve.search import SearchConfig, SearchResult, search
 from fieldnote.retrieve.types import Searcher
 from fieldnote.schema import Candidate, Citation, QueryResponse
 from fieldnote.store import ParsedStore
@@ -35,13 +35,19 @@ def answer(
     suff_cfg: SufficiencyConfig,
     mode: Literal["text", "multimodal"],
     deps: AnswerDeps,
+    searched: tuple[SearchResult, float] | None = None,
 ) -> QueryResponse:
+    """Answer one question. `searched` is a precomputed (search result, search ms), used when
+    retrieval and generation must not hold the GPU at the same time."""
     timings: dict[str, float] = {}
     tokens: dict[str, int] = {"input": 0, "output": 0}
 
-    t0 = time.perf_counter()
-    res = search(question, search_cfg, deps.searchers, deps.reranker)
-    timings["search"] = (time.perf_counter() - t0) * 1000
+    if searched is None:
+        t0 = time.perf_counter()
+        res = search(question, search_cfg, deps.searchers, deps.reranker)
+        timings["search"] = (time.perf_counter() - t0) * 1000
+    else:
+        res, timings["search"] = searched
     retrieved: dict[str, list[Candidate]] = {**res.per_source, "fused": res.fused}
 
     def finish(

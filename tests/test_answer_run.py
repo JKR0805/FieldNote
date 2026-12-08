@@ -93,3 +93,12 @@ def test_resume_skips_questions_already_answered(tmp_path: Path) -> None:
     out = _run(tmp_path, lambda q: calls.append(q) or REPLIES[q])
     assert calls == ["question b", "question c"]
     assert len(json.loads(out.read_text("utf-8"))["per_question"]) == 3
+
+
+def test_pending_lists_only_unanswered(tmp_path: Path) -> None:
+    from fieldnote.eval.answer_run import pending
+
+    name = run_name("cfg", "text", "dev")
+    assert [q.qid for q in pending(QS, tmp_path, name)] == ["a", "b", "c"]
+    (tmp_path / f"{name}.partial.jsonl").write_text('{"qid": "b", "response": {}}\n', "utf-8")
+    assert [q.qid for q in pending(QS, tmp_path, name)] == ["a", "c"]

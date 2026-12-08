@@ -44,6 +44,15 @@ class ColQwenEncoder:
         self.processor = ColQwen2Processor.from_pretrained(local)
         self.dim = 128
 
+    def release(self) -> None:
+        """Free the model's GPU memory (e.g. before a local generator needs the GPU)."""
+        import gc
+
+        del self.model
+        gc.collect()
+        if self._torch.cuda.is_available():
+            self._torch.cuda.empty_cache()
+
     def _forward(self, batch: Any) -> list[Array]:
         batch = {k: v.to(self.model.device) for k, v in batch.items()}
         with self._torch.no_grad():

@@ -70,8 +70,31 @@ def ollama_digest(model_id: str) -> str | None:
     return None
 
 
+def ollama_unload(model_id: str) -> None:
+    """Ask a local Ollama server to unload the model now (frees its GPU memory)."""
+    if not model_id.startswith(("ollama/", "ollama_chat/")):
+        return
+    base = os.environ.get("OLLAMA_API_BASE", "http://127.0.0.1:11434").rstrip("/")
+    body = json.dumps({"model": model_id.split("/", 1)[1], "keep_alive": 0}).encode()
+    req = urllib.request.Request(f"{base}/api/generate", body, {"Content-Type": "application/json"})
+    try:
+        urllib.request.urlopen(req, timeout=30).close()
+    except OSError:
+        pass  # server not running: nothing is loaded
+
+
 def run_name(config_name: str, mode: Mode, split: str) -> str:
     return f"answers_{config_name}_{mode}_{split}"
+
+
+def pending(questions: list[GoldQuestion], out_dir: Path, name: str) -> list[GoldQuestion]:
+    """Questions not yet answered in this run's partial file."""
+    partial = out_dir / f"{name}.partial.jsonl"
+    if not partial.exists():
+        return list(questions)
+    lines = partial.read_text("utf-8").splitlines()
+    done = {json.loads(line)["qid"] for line in lines if line.strip()}
+    return [q for q in questions if q.qid not in done]
 
 
 def _slim(resp: QueryResponse) -> dict[str, Any]:

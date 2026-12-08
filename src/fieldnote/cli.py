@@ -1,6 +1,7 @@
 """Command line interface."""
 
 import json
+import time
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -301,10 +302,17 @@ def eval_answers(
     one pass per configuration and mode; resuming a holdout pass needs --allow-repeat.
     """
     from fieldnote.answer.pipeline import answer
-    from fieldnote.eval.answer_run import git_state, ollama_digest, run_answers, run_name
+    from fieldnote.eval.answer_run import (
+        git_state,
+        ollama_digest,
+        ollama_unload,
+        pending,
+        run_answers,
+        run_name,
+    )
     from fieldnote.eval.goldset import load_goldset
     from fieldnote.eval.holdout import DEV_FILE, HOLDOUT_FILE, file_sha256
-    from fieldnote.retrieve.search import SearchConfig
+    from fieldnote.retrieve.search import SearchConfig, SearchResult, search
     from fieldnote.runtime import build_runtime
     from fieldnote.settings import load_settings
 
@@ -314,6 +322,8 @@ def eval_answers(
         raise typer.Exit(2)
     code = git_state()  # before the holdout load writes to the (committed) access log
     cfg = SearchConfig.from_yaml(config)
+    # Retrieval and a local generator do not share the 8 GB GPU: unload the generator first.
+    ollama_unload(s.gen_model)
     rt = build_runtime(cfg)  # slow; done before the holdout load so a failure costs no pass
     gold = paths.gold_dir()
     if split == "holdout":
@@ -340,8 +350,22 @@ def eval_answers(
         typer.echo(f"no '{split}' gold questions.", err=True)
         raise typer.Exit(2)
 
+    # Phase 1: retrieve for every unanswered question, then free the retrieval models' GPU
+    # memory. Phase 2 (run_answers) only generates.
+    searched: dict[str, tuple[SearchResult, float]] = {}
+    for q in pending(qs, out, run_name(config.stem, mode, split)):
+        t0 = time.perf_counter()
+        res = search(q.question, rt.search_cfg, rt.deps.searchers, rt.deps.reranker)
+        searched[q.question] = (res, (time.perf_counter() - t0) * 1000)
+    typer.echo(f"retrieved {len(searched)} questions; freeing retrieval models", err=True)
+    for searcher in rt.deps.searchers.values():
+        release = getattr(getattr(searcher, "encoder", None), "release", None)
+        if release:
+            release()
+
     def one(question: str) -> QueryResponse:
-        return answer(question, rt.search_cfg, rt.suff_cfg, mode, rt.deps)
+        pre = searched[question]
+        return answer(question, rt.search_cfg, rt.suff_cfg, mode, rt.deps, searched=pre)
 
     meta = {
         "search_config": cfg.model_dump(mode="json"),
