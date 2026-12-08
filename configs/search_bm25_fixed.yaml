@@ -1,0 +1,6 @@
+use: [bm25]
+per_source_k: 50
+rrf_k: 60
+final_k: 10
+rerank: false
+chunking: fixed

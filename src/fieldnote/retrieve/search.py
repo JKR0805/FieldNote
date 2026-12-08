@@ -21,6 +21,7 @@ class SearchConfig(BaseModel):
     final_k: int = 10
     rerank: bool = False
     weights: dict[str, float] | None = None  # per-source RRF weights; None means equal
+    chunking: Literal["layout", "fixed"] = "layout"  # which text chunks bm25/dense/rerank use
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> "SearchConfig":

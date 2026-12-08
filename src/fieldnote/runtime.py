@@ -39,20 +39,23 @@ def build_runtime(
     search_cfg: SearchConfig, manifest_path: str = "CORPUS_MANIFEST.csv", chunking: str = "layout"
 ) -> Runtime:
     s = load_settings()
+    chunking = search_cfg.chunking if chunking == "layout" else chunking
+    suffix = "" if chunking == "layout" else f"_{chunking}"
     store: MemoryParsedStore = load_disk_store(paths.parsed_dir(), chunking)
     client = qdrant_store.get_client(s.qdrant_url, str(paths.index_dir() / "qdrant"))
     searchers: dict[str, Searcher] = {}
     counts: dict[str, int] = {}
     for name in search_cfg.use:
         if name == "bm25":
-            idx = BM25Index.load(paths.index_dir() / "bm25.pkl")
+            idx = BM25Index.load(paths.index_dir() / f"bm25{suffix}.pkl")
             searchers[name] = idx
             counts[name] = len(idx.chunks)
         elif name == "dense":
             from fieldnote.index.dense import DenseIndex, SentenceTransformerEncoder
 
-            searchers[name] = DenseIndex(client, SentenceTransformerEncoder())
-            counts[name] = qdrant_store.count(client, "text_dense")
+            coll = f"text_dense{suffix}"
+            searchers[name] = DenseIndex(client, SentenceTransformerEncoder(), collection=coll)
+            counts[name] = qdrant_store.count(client, coll)
         elif name == "visual":
             import torch
 

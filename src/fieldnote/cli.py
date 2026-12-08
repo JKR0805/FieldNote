@@ -54,15 +54,17 @@ def index_text(
     from fieldnote.runtime import local_qdrant
     from fieldnote.store import load_disk_store
 
+    suffix = "" if chunking == "layout" else f"_{chunking}"  # layout keeps the original names
     chunks = load_disk_store(paths.parsed_dir(), chunking).all_chunks()
     paths.index_dir().mkdir(parents=True, exist_ok=True)
-    BM25Index.build(chunks).save(paths.index_dir() / "bm25.pkl")
-    typer.echo(f"bm25: {len(chunks)} chunks")
+    BM25Index.build(chunks).save(paths.index_dir() / f"bm25{suffix}.pkl")
+    typer.echo(f"bm25{suffix}: {len(chunks)} chunks")
     if not skip_dense:
         from fieldnote.index.dense import DenseIndex, SentenceTransformerEncoder
 
-        DenseIndex(local_qdrant(), SentenceTransformerEncoder()).build(chunks)
-        typer.echo("dense: built")
+        coll = f"text_dense{suffix}"
+        DenseIndex(local_qdrant(), SentenceTransformerEncoder(), collection=coll).build(chunks)
+        typer.echo(f"{coll}: built")
 
 
 @index_app.command("captions")
