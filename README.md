@@ -10,10 +10,11 @@ corpus, with a 150-question human-verified gold set (90 dev, 60 sealed holdout).
 - Retrieval: page-image retrieval (ColQwen2) beats every text configuration and the
   caption index on dev and holdout (report section 4).
 - Answers: a local qwen2.5vl:7b via Ollama. On dev, answers judged correct by a human go
-  from .67 (text evidence) to .85 (page images); figure questions .33 to .76 (section 5).
-  Holdout answer passes are being judged.
+  from .67 (text evidence) to .85 (page images); on the sealed holdout from .68 to .86
+  (+0.18 [+0.04, +0.32]). The model still answers 4-6 of 10 unanswerable holdout questions
+  instead of declining (section 5).
 
-**Not done** (report section 10): holdout examples in the failure gallery; a dated price
+**Not done** (report section 10): a dated price
 comparison with hosted models; end-to-end prompt-injection test with the real model; at least
 five scanned documents (none of the corpus is image-only); publisher reuse-policy quotes in the
 manifest.
