@@ -62,7 +62,7 @@ Reproduce: `scripts/audit_candidates.py` (download + scan) then `scripts/build_m
 ## Gaps against the plan
 
 - **Page budget:** 4,739 pages exceeds the plan's 2,000-4,000 estimate (visual index ~1.9 GB at 0.39 MB/page). Trim at indexing time (e.g. drop the DOE volumes with the lowest figure/table density) if GPU time is tight.
-- **Scanned documents:** the plan asks for at least five scanned documents. None of the accepted PDFs is image-only; the highest scanned-page counts are 8-14 pages per document (figure pages with no text layer). Scanned-document coverage is **not met** and needs additional sourcing.
+- **Scanned documents:** the plan asks for at least five scanned documents. None of the accepted PDFs is image-only; the highest scanned-page counts are 8-14 pages per document (figure pages with no text layer). Scanned-document coverage is **not met**. Decision 2026-12-09: recorded as a deviation from the plan instead of sourcing more documents (`docs/report.md` section 8).
 - **Table/schematic mix:** not yet measured; the Phase 2 proof of concept samples hard pages from these documents.
 - **Free-tier generation:** Tier B documents contain acknowledged third-party images. Do not send their page images to a free-tier API that trains on inputs; use a paid/no-training provider or a local VLM for them.
 - **Publisher policy pages** (FAA, NASA, NIST, DOE, USGS reuse statements) were not fetched and quoted; add them as `rights_evidence` before publishing.

@@ -433,6 +433,18 @@ answer, so again retrieval was not the cause.
   layer, and that layer is noisy ("TEC14NIQUF9 OF WATFR-REF¬)URCES"); the text indexes use it
   as is. Scanned input is therefore handled by flagging and by the image-based indexes, not by
   re-running OCR.
+- **No set of scanned documents (decided 2026-12-09).** The plan asks for at least five
+  scanned documents; the corpus has none that is image-only (`docs/corpus_audit.md`). The
+  closest are the 195 pages with almost no text layer and the one scan with a noisy OCR
+  layer above. The gap was recorded rather than filled because adding documents now would
+  change a corpus whose gold set and holdout are already sealed. What this leaves untested:
+  - Covered: the ingestion code path for image-only pages. It flags them (`is_scanned`),
+    renders them, and keeps them for page-image and caption retrieval; unit tests run it on a
+    synthetic image-only PDF (`tests/test_ingest_pipeline.py`, `tests/test_captions.py`).
+  - Not covered: retrieval and answer quality on whole scanned documents. The text indexes
+    would find nothing on them without OCR, so results there would rest entirely on page-image
+    retrieval; the 7 image-only chart pages suggest that works, but 7 pages is not a
+    measurement.
 
 ## 9. Limitations
 
@@ -463,3 +475,5 @@ answer, so again retrieval was not the cause.
 | Failure gallery | done (section 7) |
 | `notebooks/visual_index_job.ipynb` | written (BUILD_SPEC section 10); input archive and loading dry-run checked locally; not run on a hosted GPU (the real export ran on the local 3070) |
 | README status | updated 2026-12-09 |
+| At least five scanned documents (plan) | not met; recorded as a deviation (section 8) |
+| Publisher reuse-policy quotes as `rights_evidence` | not done (`docs/corpus_audit.md`) |

@@ -19,9 +19,11 @@ corpus, with a 150-question human-verified gold set (90 dev, 60 sealed holdout).
   does not stop these (`docs/threat_model.md`). Safe for this fixed public corpus, not for
   user uploads.
 
-**Not done** (report section 10): at least five scanned documents (none of the corpus is
-image-only); publisher reuse-policy quotes in the manifest; the injection mitigations listed
-in the threat model.
+**Deviations** (report section 8) include: no scanned documents in the corpus (the plan
+asked for five; the scanned-page code path is unit-tested only).
+
+**Not done** (report section 10): publisher reuse-policy quotes in the manifest; the injection
+mitigations listed in the threat model.
 
 **Local use:** single user, no authentication, API bound to 127.0.0.1. Hardware used: RTX 3070
 Laptop (8 GB); ColQwen2 and the 7B generator do not fit on it together, so the answer eval
