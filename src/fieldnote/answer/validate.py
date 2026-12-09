@@ -5,7 +5,7 @@ import re
 from fieldnote.answer.generate import GenResult
 from fieldnote.schema import Citation, EvidenceItem
 
-_NUM = re.compile(r"-?\d+(?:[.,]\d+)?")
+_NUM = re.compile(r"-?\d+(?:[.,]\d+)*")  # whole numbers like 1,882.5, not 1,882 and 5
 
 
 def validate_citations(

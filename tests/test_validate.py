@@ -27,3 +27,6 @@ def test_numeric_supported() -> None:
     assert numeric_supported("350 kPa", [ev(1, kind="image", text="")]) is None
     assert numeric_supported("no digits here", [ev(1)]) is None
     assert numeric_supported("1,200 kPa", [ev(1, text="limit 1200 kPa")]) is True
+    # a number with a thousands separator and a decimal is one number
+    assert numeric_supported("1,882.5 lb", [ev(1, text="empty weight 1882.5 lb")]) is True
+    assert numeric_supported("1,882.5 lb", [ev(1, text="1882 lb and 5 kg")]) is False
