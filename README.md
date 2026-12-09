@@ -1,19 +1,36 @@
 # Fieldnote
 
 Multimodal technical knowledge assistant: layout-aware ingestion, BM25 / dense / visual
-(ColQwen2) / caption retrieval, page-level fusion, cited answers with abstention.
-See PLAN.md, IMPLEMENTATION_PLAN.md and BUILD_SPEC.md.
+(ColQwen2) / caption / table retrieval, page-level fusion, cited answers with abstention.
+See PLAN.md, IMPLEMENTATION_PLAN.md and BUILD_SPEC.md; results are in `docs/report.md`.
 
-**Status:** code for BUILD_SPEC steps 1-9 is written and unit-tested with fakes (no network,
-GPU or model downloads). Nothing has been run against real documents or models.
+**Status (2026-12-09):** built and run end to end on a 32-document, 4,739-page public-domain
+corpus, with a 150-question human-verified gold set (90 dev, 60 sealed holdout).
 
-**Not done**
-- `eval/retrieval_eval.py`: needs the `evalforge` package (not built yet).
-- `CORPUS_MANIFEST.csv` has only a header: each document needs a human rights audit.
-- Gold set (`data/gold/questions_dev.jsonl`) is empty; holdout hash not created.
-- Docling parser, ColQwen2 encoder, sentence-transformers, litellm paths are untested here.
+- Retrieval: page-image retrieval (ColQwen2) beats every text configuration and the
+  caption index on dev and holdout (report section 4).
+- Answers: a local qwen2.5vl:7b via Ollama. On dev, answers judged correct by a human go
+  from .67 (text evidence) to .85 (page images); figure questions .33 to .76 (section 5).
+  Holdout answer passes are being judged.
 
-**Local use:** single user, no authentication, API bound to 127.0.0.1.
+**Not done** (report section 10): failure gallery; storage, per-stage latency and cost
+table; end-to-end prompt-injection test with the real model; `notebooks/visual_index_job.ipynb`;
+at least five scanned documents (none of the corpus is image-only); publisher reuse-policy
+quotes in the manifest.
+
+**Local use:** single user, no authentication, API bound to 127.0.0.1. Hardware used: RTX 3070
+Laptop (8 GB); ColQwen2 and the 7B generator do not fit on it together, so the answer eval
+retrieves first, frees the GPU, then generates.
 
     py -3.11 -m venv .venv && .venv/Scripts/pip install -e .[dev]
     pytest && ruff check . && mypy
+
+    .venv/Scripts/fieldnote.exe fetch && .venv/Scripts/fieldnote.exe ingest --dpi 100
+    .venv/Scripts/fieldnote.exe index text
+    .venv/Scripts/fieldnote.exe eval retrieval configs/search_visual.yaml --split dev
+    set FIELDNOTE_GEN_MODEL=ollama_chat/qwen2.5vl:7b
+    set FIELDNOTE_GEN_NUM_CTX=8192
+    .venv/Scripts/fieldnote.exe ask "..." --config configs/search_visual.yaml
+    .venv/Scripts/fieldnote.exe eval answers configs/search_visual.yaml --split dev --mode multimodal
+
+Keys, if a hosted model is used, come from the environment or `.env` (git-ignored).

@@ -229,12 +229,94 @@ Runs `answers_search_visual_text_dev_20261208T165552`,
 - Captioning: 3–4 s per page on the 3070 with the vision encoder on the GPU, 4,739 pages; $0
   (local model). When Ollama loads the model with too little free VRAM it runs the vision
   encoder on the CPU, and image processing goes from about 1.2 s to about 21 s per page.
-- Storage per index. *(pending)* Per-query token counts and a dated price comparison. *(pending)*
 
-## 7. Failure gallery *(pending)*
+**Storage** (measured 2026-12-09, on disk):
 
-Worked examples with page images: retrieval misses (multi-page, tables never extracted),
-wrong citations, wrong abstentions.
+| Item | Size |
+|---|---|
+| Source PDFs (32) | 721 MB |
+| Page images, 100 dpi PNG (4,739) | 883 MB |
+| Parsed text, tables (`data/parsed`) | 133 MB |
+| BM25, layout chunks / fixed chunks | 27 MB / 31 MB |
+| Dense text vectors (Qdrant), layout / fixed | 50 MB / 65 MB |
+| Table BM25 | 1.6 MB |
+| Page captions, text / dense vectors | 3 MB / 19 MB |
+| Page-image vectors (ColQwen2, 3.58 M x 128, Qdrant) | 3.9 GB |
+| Exported ColQwen2 vectors before loading (`data/vectors`) | 1.8 GB |
+
+The page-image index is about 20 times the size of all text, table and caption indexes together
+(about 200 MB), or about 0.8 MB per page. Captions give a page-level index of 19 MB but lose 0.35 recall@1 on figure and table
+questions (section 4.4).
+
+**Latency per query** (median / 90th percentile, from the answer run records; search config
+`search_visual`, page-image retrieval):
+
+| Run | Search | Generate | Input tokens (median / max) | Output tokens (median) |
+|---|---|---|---|---|
+| Dev, text evidence | 3.9 / 5.0 s | 2.1 / 3.3 s | 2,410 / 5,156 | 40 |
+| Dev, page images | 3.1 / 4.2 s | 35.3 / 40.5 s | 3,993 / 6,639 | 44 |
+| Holdout, text evidence | 2.2 / 3.6 s | 2.2 / 3.1 s | 2,487 / 3,418 | 45 |
+
+Search time is ColQwen2 query encoding on the GPU plus brute-force MaxSim in local Qdrant on the
+CPU. The 35 s for page-image generation is an artefact of this eval on an 8 GB GPU: the
+retrieval process keeps about 350 MB of GPU memory after freeing ColQwen2, so Ollama puts part
+of the model on the CPU. Measured on its own (context test, 2026-12-08), a three-image prompt
+takes about 6 s. The local model costs $0 per query beyond electricity. *(pending: dated price
+comparison for the same token counts on hosted models.)*
+
+## 7. Failure gallery (dev; holdout examples to follow)
+
+Worked examples from the dev answer runs, page-image retrieval. Pages are cited as
+`doc_id p.N`; the page images are in `data/pages/<doc_id>/<NNNN>.png` (not committed). "Rank"
+is the gold page's position in the fused retrieval list.
+
+**Where failures come from.** Of the 75 answerable dev questions, the gold page was in the top 3
+retrieved pages for 71. Every wrong multimodal answer had its gold page in the top 3, so in
+this system the remaining errors are reading and grounding errors, not retrieval misses.
+
+**A. The answer is in a figure; the text layer has nothing to read (text mode).**
+
+| | |
+|---|---|
+| g017, `doe-hdbk-1014-v1` p.196, rank 1 | Q: equation next to the parabola on the left-hand graph. Gold: y = x^2 - 4. Text mode: "a quadratic equation ... s = at^2 + bt + c". The equation is drawn, not in the text layer; the model generalises from nearby text. Multimodal: correct. |
+| g045, `faa-h-8083-21` p.61, rank 1 | Q: which lateral CG is plotted against which longitudinal CG. Gold: −1.6 against 93.8. Text mode restates the question: "The lateral CG value is plotted against the longitudinal CG value." Multimodal: correct. |
+
+**B. Right page retrieved, wrong page used (both modes).**
+
+| | |
+|---|---|
+| g043, `faa-weight-balance` p.53, rank 1 | Q: total weight and moment in the loading schedule. Gold: 3,027 lb and 131.8. Text mode cites p.75 (rank 3) and gives that page's airliner totals: 105,500 lb and 98,837.0. Multimodal: correct. |
+| g047, `faa-powered-parachute` p.60, rank 2 | Q: numbered walk-around steps for the cart and the wing. Gold: 8 and 11. Multimodal cites p.69 (rank 1, a different checklist) and answers 7 and 8. Text mode also wrong. |
+| g053, `faa-h-8083-21` p.126, rank 1 | Q: which instrument carries the "Primary Pitch" label in the steady-climb photo. Gold: the airspeed indicator. Multimodal cites a similar page in another handbook (`faa-instrument-flying` p.176, rank 2) and answers "The Primary Pitch instrument". |
+
+**C. Misreading the image (multimodal).**
+
+| | |
+|---|---|
+| g014, `doe-hdbk-1012-v2` p.68, rank 1 | Q: peak neutron flux in the core-flux plot. Gold: about 8 × 10^13 n/cm²·s. Answer: 8 × 10^5; the axis exponent was misread. |
+| g029, `doe-hdbk-1017-v2` p.75–76, ranks 1 and 3 | Q: cadmium's absorption cross-section and its share in the Ag-In-Cd alloy. Gold: 2,450 barns; 5%. Answer: a list of five control-rod poisons, which is on the page but does not answer either part. |
+| g012, `nasa-hdbk-4007` p.47, rank 1 (text mode) | Q: maximum field for a hemisphere on a plate. Gold: 3V/a. Text mode: V/r. The formula is in a table the parser flattens. Multimodal: correct. |
+
+**D. Invented answers to unanswerable questions (both modes).** The cited pages exist and are on
+the topic, so citation validation passes.
+
+| | |
+|---|---|
+| g036 | Q: best rate-of-climb speed of the Robinson R44 (not in the corpus). Answer: "VY, which provides the most altitude gain", citing a generic helicopter handbook page. |
+| g039 | Q: licensed empty weight of a Cessna 172 in the handbook (the handbook has none). Answer: the empty weight of a Cessna 182L, 1,883.38 lb: it substitutes a nearby aircraft. |
+| g090 | Q: rated horsepower of the Lycoming O-360. Answer: "up to 115 hp at 2,800 rpm", the rating of the Lycoming O-233 described on the cited page (`faa-amt-powerplant` p.448). |
+
+**E. Wrong decline caused by retrieval depth.** g046 (RNAV approach chart, `figure`): gold page
+at rank 5, outside the 3 images the multimodal prompt receives; both modes declined. g005 and
+g044 had their gold page at ranks 7 and 9, and both modes still answered correctly from other
+retrieved pages with the same information.
+
+**What would fix what:**
+- A and C: page images (A) and a stronger vision model or higher-resolution crops (C).
+- B: one page per evidence block with its rank shown, or a re-read step that checks the cited
+  page against the question.
+- D: a support check that compares the answer's entity (aircraft, engine model) with the
+  question's; the current numeric check only looks for the numbers.
 
 ## 8. Deviations from the plan
 
@@ -277,14 +359,14 @@ wrong citations, wrong abstentions.
 
 | Item | State |
 |---|---|
-| Caption index, caption-only and hybrid+caption runs | done on dev (section 4.4) |
+| Caption index, caption-only and hybrid+caption runs | done on dev and holdout (section 4.4) |
 | Caption vs page-image comparison with intervals | done (section 4.4) |
 | Answer generation, citation validation, abstention evaluation | dev done (section 5); holdout pending |
 | Chunking comparison | done (section 4.5) |
 | `parser_comparison.md` (plan 1.5; Docling vs PyMuPDF on 30 pages) | done: PyMuPDF kept |
 | 20 extracted tables checked by hand (plan 1.4) | done (section 4.3) |
 | `threat_model.md` | done; end-to-end injection test with the real model pending |
-| Storage footprint, per-stage latency, cost table | partial |
-| Failure gallery | not started |
+| Storage footprint, per-stage latency, cost table | storage and latency done; hosted price comparison pending |
+| Failure gallery | dev done (section 7); holdout examples after review |
 | `notebooks/visual_index_job.ipynb` | not started |
-| README status | out of date |
+| README status | updated 2026-12-09 |
