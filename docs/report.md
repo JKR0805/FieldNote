@@ -368,5 +368,5 @@ retrieved pages with the same information.
 | `threat_model.md` | done; end-to-end injection test with the real model pending |
 | Storage footprint, per-stage latency, cost table | storage and latency done; hosted price comparison pending |
 | Failure gallery | dev done (section 7); holdout examples after review |
-| `notebooks/visual_index_job.ipynb` | not started |
+| `notebooks/visual_index_job.ipynb` | written (BUILD_SPEC section 10); input archive and loading dry-run checked locally; not run on a hosted GPU (the real export ran on the local 3070) |
 | README status | updated 2026-12-09 |

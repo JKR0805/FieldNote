@@ -14,7 +14,7 @@ corpus, with a 150-question human-verified gold set (90 dev, 60 sealed holdout).
   Holdout answer passes are being judged.
 
 **Not done** (report section 10): failure gallery; storage, per-stage latency and cost
-table; end-to-end prompt-injection test with the real model; `notebooks/visual_index_job.ipynb`;
+table; end-to-end prompt-injection test with the real model;
 at least five scanned documents (none of the corpus is image-only); publisher reuse-policy
 quotes in the manifest.
 
