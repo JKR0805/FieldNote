@@ -13,10 +13,10 @@ corpus, with a 150-question human-verified gold set (90 dev, 60 sealed holdout).
   from .67 (text evidence) to .85 (page images); figure questions .33 to .76 (section 5).
   Holdout answer passes are being judged.
 
-**Not done** (report section 10): failure gallery; storage, per-stage latency and cost
-table; end-to-end prompt-injection test with the real model;
-at least five scanned documents (none of the corpus is image-only); publisher reuse-policy
-quotes in the manifest.
+**Not done** (report section 10): holdout examples in the failure gallery; a dated price
+comparison with hosted models; end-to-end prompt-injection test with the real model; at least
+five scanned documents (none of the corpus is image-only); publisher reuse-policy quotes in the
+manifest.
 
 **Local use:** single user, no authentication, API bound to 127.0.0.1. Hardware used: RTX 3070
 Laptop (8 GB); ColQwen2 and the 7B generator do not fit on it together, so the answer eval
