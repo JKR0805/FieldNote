@@ -1,0 +1,417 @@
+{
+ "reviewer": "Janaki Ram",
+ "exported": "2026-12-09T13:30:54.299Z",
+ "runs": [
+  "answers_search_visual_text_holdout_20261209T122912.json",
+  "answers_search_visual_multimodal_holdout_20261209T130634.json"
+ ],
+ "mapping": {
+  "h001": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h002": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h003": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h004": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h005": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h006": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h007": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h008": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h009": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h010": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h011": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h012": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h013": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h014": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h015": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h019": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h020": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h021": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h022": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h023": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h024": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h025": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h026": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h027": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h028": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h029": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h030": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h031": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h032": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h033": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h034": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h035": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h039": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h040": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h041": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h042": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h043": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h044": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h045": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h046": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h047": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h048": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h049": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h050": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h051": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h052": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h053": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h054": {
+   "A": "text",
+   "B": "multimodal"
+  },
+  "h055": {
+   "A": "multimodal",
+   "B": "text"
+  },
+  "h060": {
+   "A": "text",
+   "B": "multimodal"
+  }
+ },
+ "decisions": {
+  "h001": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h002": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h003": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h004": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h005": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h006": {
+   "A": "wrong",
+   "B": "correct"
+  },
+  "h007": {
+   "A": "correct",
+   "B": "wrong"
+  },
+  "h008": {
+   "B": "correct",
+   "A": "wrong"
+  },
+  "h009": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h010": {
+   "A": "correct"
+  },
+  "h011": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h012": {
+   "B": "correct",
+   "A": "wrong"
+  },
+  "h013": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h014": {
+   "A": "correct",
+   "B": "partly",
+   "note": "Answer B doesn't mention the advantage."
+  },
+  "h015": {
+   "B": "correct",
+   "A": "correct"
+  },
+  "h019": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h020": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h021": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h022": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h023": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h024": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h025": {
+   "A": "correct",
+   "B": "wrong"
+  },
+  "h026": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h027": {
+   "A": "partly",
+   "B": "partly",
+   "note": "Both only explain drawing layout and not wiring diagram."
+  },
+  "h028": {
+   "A": "correct",
+   "B": "wrong"
+  },
+  "h029": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h030": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h031": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h032": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h033": {
+   "A": "correct"
+  },
+  "h034": {
+   "A": "correct",
+   "B": "wrong"
+  },
+  "h035": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h039": {
+   "A": "partly",
+   "B": "correct",
+   "note": "Answer A doesn't mention total load."
+  },
+  "h040": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h041": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h042": {
+   "A": "partly",
+   "B": "correct",
+   "note": "Answer A doesn't explain what does a higher resistivity mean."
+  },
+  "h043": {
+   "A": "partly",
+   "B": "partly",
+   "note": "Both don't give the handbook's example."
+  },
+  "h044": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h045": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h046": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h047": {
+   "B": "correct",
+   "A": "correct"
+  },
+  "h048": {
+   "A": "correct",
+   "B": "wrong"
+  },
+  "h049": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h050": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h051": {
+   "A": "correct"
+  },
+  "h052": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h053": {
+   "A": "correct",
+   "B": "correct"
+  },
+  "h054": {
+   "A": "partly",
+   "B": "partly",
+   "note": "Both don't mention what reference is used for the specific entropy of water."
+  },
+  "h055": {
+   "A": "partly",
+   "B": "partly",
+   "note": "Both don't mention what happens to engine operation if one of the two ignition systems fails."
+  },
+  "h060": {
+   "A": "correct",
+   "B": "partly",
+   "note": "Answer B doesn't mention which components contribute to parasite drag."
+  }
+ }
+}

@@ -1,6 +1,6 @@
 # Fieldnote: benchmark report
 
-**Status: outline (2026-12-08).** Sections marked *pending* depend on runs not yet done. Results
+**Status: draft (2026-12-09).** Sections marked *pending* depend on runs not yet done. Results
 already measured are recorded here so they are not lost. All dev and holdout numbers are from
 EvalForge run records in `runs/` (not committed); run IDs are given for each.
 
@@ -10,8 +10,12 @@ EvalForge run records in `runs/` (not committed); run IDs are given for each.
   whose answer lives in a figure or table? Yes at rank 1: on the holdout, page images beat
   captions on figure and table questions by 0.35 recall@1 [0.12, 0.54]; within the top 10 the
   two are close.
-- Short answer so far: page-image retrieval (ColQwen2) is ahead of every text configuration on
-  every question type, on dev and on the sealed holdout.
+- Page-image retrieval (ColQwen2) is ahead of every text configuration on every question type,
+  on dev and on the sealed holdout.
+- Giving the generator the page images, not just the pages' text, raises human-judged answer
+  correctness on the holdout from .68 to .86 (+0.18 [+0.04, +0.32]); on figure questions from
+  .64 to 1.00. The weakness that remains is answering unanswerable questions instead of
+  declining (4 to 6 of 10 on the holdout).
 
 ## 2. Corpus and gold set
 
@@ -147,7 +151,7 @@ can separate a figure's caption from the text that names it. Fixed-chunk runs 00
 a24b071d, 844eebc9 (commit 79bf2ec, clean). Not evaluated on the holdout: the choice of
 chunking was made before the holdout was sealed, and this is a comparison, not a tuning step.
 
-## 5. Answer quality (dev done; holdout pending)
+## 5. Answer quality
 
 **Setup:**
 - Retrieval: page images (ColQwen2), top 10 pages.
@@ -222,6 +226,56 @@ processing (about 160 tokens/s against 770 measured alone).
 Runs `answers_search_visual_text_dev_20261208T165552`,
 `answers_search_visual_multimodal_dev_20261208T175154` (commit b63f396, clean).
 
+### 5.1 Holdout
+
+One pass per mode on the sealed holdout (60 questions, 50 answerable), same setup as dev, run
+2026-12-09 at commit 30f314b. The 97 non-declined answers were judged blind by the same
+reviewer (`data/answers_review/holdout_answer_judgements.json`); scores from
+`scripts/score_judgements.py`, which reproduces the dev table above exactly.
+
+| Questions | n | Text | Multimodal | Difference |
+|---|---|---|---|---|
+| All answerable | 50 | .68 | .86 | +0.18 [+0.04, +0.32] |
+| Text | 18 | .83 | .89 | +0.06 [−0.11, +0.22] |
+| Table | 12 | .58 | .75 | +0.17 [−0.25, +0.58] |
+| Figure | 14 | .64 | 1.00 | +0.36 [+0.14, +0.64] |
+| Multi-page | 6 | .50 | .67 | +0.17 [0.00, +0.50] |
+| Figure + table | 26 | .62 | .88 | +0.27 [+0.04, +0.50] |
+
+Judgement counts: text 34 correct, 7 partly, 6 wrong, 3 declined; multimodal 43 correct, 5
+partly, 2 wrong, 0 declined. Counting "partly" as half or as correct: overall difference +0.16
+and +0.14, figure + table +0.27 both times; all intervals above zero.
+
+- **The dev result holds on the holdout.** The overall gain (+0.18 against +0.19 on dev) and the
+  figure gain are both clearly above zero. The table gain alone is not (n=12); multimodal got
+  two table questions wrong that text got right (h007, h028), both by reading the wrong row or
+  the neighbouring page.
+- **Text-only failures (6 wrong):** values read from a garbled table (h006 9.4 for 9.0 kV,
+  h025, h048 with density and resistivity swapped) and figure labels the text layer lacks
+  (h012, h034), plus a non-answer (h008).
+
+| | Text | Multimodal |
+|---|---|---|
+| Answers citing at least one gold page | .91 | .92 |
+| Share of cited pages that are gold pages | .71 | .69 |
+| Unanswerable questions declined (recall, n=10) | .40 | .60 |
+| Declines that were on unanswerable questions (precision) | .57 | 1.00 |
+| Answerable questions declined | .06 | .00 |
+
+- **Unanswerable questions are the weak point, worse than on dev.** Text mode answered 6 of 10,
+  multimodal 4 of 10: a Bell 206 gross weight and a Curie temperature that the corpus does not
+  give, a Challenger "root cause" taken from an icing accident on the cited page, and in both
+  modes a Beechcraft Bonanza empty weight of 14,729 lb (the loaded weight of a commuter-category
+  aircraft in a worked example in the weight and balance handbook). All ten holdout
+  unanswerable questions ask for a real-world fact next to a corpus topic (aircraft types,
+  materials, reactor and spaceflight accidents), the hardest case for a model that is shown a
+  related page.
+
+Runs `answers_search_visual_text_holdout_20261209T122912` (clean),
+`answers_search_visual_multimodal_holdout_20261209T130634` (marked dirty: the only uncommitted
+change at start was the text pass's new line in `data/gold/holdout_access.log`). Holdout
+access log entries `answers/search_visual/text` and `answers/search_visual/multimodal`.
+
 ## 6. Cost, latency and storage
 
 - Hardware: Windows 11 laptop, RTX 3070 Laptop (8 GB). Visual search about 2.1–4.5 s per
@@ -264,7 +318,7 @@ of the model on the CPU. Measured on its own (context test, 2026-12-08), a three
 takes about 6 s. The local model costs $0 per query beyond electricity. *(pending: dated price
 comparison for the same token counts on hosted models.)*
 
-## 7. Failure gallery (dev; holdout examples to follow)
+## 7. Failure gallery
 
 Worked examples from the dev answer runs, page-image retrieval. Pages are cited as
 `doc_id p.N`; the page images are in `data/pages/<doc_id>/<NNNN>.png` (not committed). "Rank"
@@ -310,6 +364,17 @@ the topic, so citation validation passes.
 at rank 5, outside the 3 images the multimodal prompt receives; both modes declined. g005 and
 g044 had their gold page at ranks 7 and 9, and both modes still answered correctly from other
 retrieved pages with the same information.
+
+**F. Holdout: the same patterns.** On the holdout the gold page was in the top 2 for every wrong
+answer, so again retrieval was not the cause.
+
+| | |
+|---|---|
+| h048, `nasa-hdbk-4007` p.121, text | Q: density and resistivity of magnesium in the conductor table. Gold: 1.74 g/cm³ and 4.6 µΩ·cm. Text mode swaps the two values: the flattened table loses which number belongs to which column. Multimodal: correct. |
+| h034, `doe-hdbk-1017-v2` p.100, text | Q: the three curves in the irradiation-effects figure. Gold: unirradiated, medium fluence, high fluence. Text mode names three properties from the surrounding text (yield strength, tensile strength, ductility). Multimodal: correct. |
+| h007, `nasa-hdbk-4002b` p.88, multimodal | Q: which ESD source has the longest pulse width, and its energy. Gold: paint on high-gain antenna, 150 mJ (2,400 ns). Multimodal picks a row with 600 ns and 35.6 mJ, also citing the previous page. Text mode: correct. |
+| h017, unanswerable, both modes | Q: empty weight of a Beechcraft Bonanza. Both answer 14,729 lb, the loaded weight of a commuter-category aircraft in a worked example (`faa-weight-balance` p.89–90). |
+| h037, unanswerable, text | Q: root cause of the Challenger accident "according to the handbook". Text mode answers with the cause of an icing accident described on the cited page of the instrument flying handbook. |
 
 **What would fix what:**
 - A and C: page images (A) and a stronger vision model or higher-resolution crops (C).
@@ -361,12 +426,12 @@ retrieved pages with the same information.
 |---|---|
 | Caption index, caption-only and hybrid+caption runs | done on dev and holdout (section 4.4) |
 | Caption vs page-image comparison with intervals | done (section 4.4) |
-| Answer generation, citation validation, abstention evaluation | dev done (section 5); holdout pending |
+| Answer generation, citation validation, abstention evaluation | done, dev and holdout (section 5) |
 | Chunking comparison | done (section 4.5) |
 | `parser_comparison.md` (plan 1.5; Docling vs PyMuPDF on 30 pages) | done: PyMuPDF kept |
 | 20 extracted tables checked by hand (plan 1.4) | done (section 4.3) |
 | `threat_model.md` | done; end-to-end injection test with the real model pending |
 | Storage footprint, per-stage latency, cost table | storage and latency done; hosted price comparison pending |
-| Failure gallery | dev done (section 7); holdout examples after review |
+| Failure gallery | done (section 7) |
 | `notebooks/visual_index_job.ipynb` | written (BUILD_SPEC section 10); input archive and loading dry-run checked locally; not run on a hosted GPU (the real export ran on the local 3070) |
 | README status | updated 2026-12-09 |
