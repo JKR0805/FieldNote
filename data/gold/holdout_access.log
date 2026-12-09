@@ -7,3 +7,5 @@
 {"at": "2026-12-08T09:58:56+00:00", "event": "loaded", "config": "search_table", "sha256": "27d1553acbd6789cdc60542d3448e27877d5ca4b844b7dcd9b6b641b15603374", "repeat": false}
 {"at": "2026-12-08T15:49:31+00:00", "event": "loaded", "config": "search_caption", "sha256": "27d1553acbd6789cdc60542d3448e27877d5ca4b844b7dcd9b6b641b15603374", "repeat": false}
 {"at": "2026-12-08T15:54:37+00:00", "event": "loaded", "config": "search_hybrid_caption", "sha256": "27d1553acbd6789cdc60542d3448e27877d5ca4b844b7dcd9b6b641b15603374", "repeat": false}
+{"at": "2026-12-09T12:22:33+00:00", "event": "loaded", "config": "answers/search_visual/text", "sha256": "27d1553acbd6789cdc60542d3448e27877d5ca4b844b7dcd9b6b641b15603374", "repeat": false}
+{"at": "2026-12-09T12:33:26+00:00", "event": "loaded", "config": "answers/search_visual/multimodal", "sha256": "27d1553acbd6789cdc60542d3448e27877d5ca4b844b7dcd9b6b641b15603374", "repeat": false}
