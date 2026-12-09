@@ -1,7 +1,7 @@
 # Fieldnote: benchmark report
 
-**Status: draft (2026-12-09).** I record each result here as soon as I measure it; no section
-is pending. All dev and holdout numbers are from EvalForge run records in `runs/` (not
+**Status: draft (2026-12-09).** Sections marked *pending* depend on runs I haven't done yet. I
+record each result here as soon as I measure it so it isn't lost. All dev and holdout numbers are from EvalForge run records in `runs/` (not
 committed); I give the run ID for each.
 
 ## 1. Question and answer in brief
