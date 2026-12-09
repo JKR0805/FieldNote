@@ -1,8 +1,8 @@
 # Fieldnote: benchmark report
 
-**Status: draft (2026-12-09).** Sections marked *pending* depend on runs not yet done. Results
-already measured are recorded here so they are not lost. All dev and holdout numbers are from
-EvalForge run records in `runs/` (not committed); run IDs are given for each.
+**Status: draft (2026-12-09).** I record each result here as soon as I measure it; no section
+is pending. All dev and holdout numbers are from EvalForge run records in `runs/` (not
+committed); I give the run ID for each.
 
 ## 1. Question and answer in brief
 
@@ -12,8 +12,8 @@ EvalForge run records in `runs/` (not committed); run IDs are given for each.
   two are close.
 - Page-image retrieval (ColQwen2) is ahead of every text configuration on every question type,
   on dev and on the sealed holdout.
-- Giving the generator the page images, not just the pages' text, raises human-judged answer
-  correctness on the holdout from .68 to .86 (+0.18 [+0.04, +0.32]); on figure questions from
+- Giving the generator the page images, not just the pages' text, raises answer correctness (as I
+  judged it) on the holdout from .68 to .86 (+0.18 [+0.04, +0.32]); on figure questions from
   .64 to 1.00. The weakness that remains is answering unanswerable questions instead of
   declining (4 to 6 of 10 on the holdout).
 
@@ -21,8 +21,8 @@ EvalForge run records in `runs/` (not committed); run IDs are given for each.
 
 - 32 public-domain technical documents (DOE, FAA, NASA, NIST, USGS), 4,739 pages; rights
   evidence per document in `docs/corpus_audit.md` and `CORPUS_MANIFEST.csv`.
-- 150 questions drafted by the assistant from page images, each verified against the page by
-  one person (Janaki Ram). Dev 90 (75 answerable), holdout 60 (50 answerable), stratified by
+- 150 questions that an AI assistant (Claude) drafted from page images and that I checked
+  against the page myself. Dev 90 (75 answerable), holdout 60 (50 answerable), stratified by
   type; holdout sealed 2026-12-06 (hash and access log in `data/gold/`).
 - Per-type counts and how unanswerable questions were checked (regex over parsed text only, so
   figure-only content was not checked).
@@ -65,8 +65,8 @@ Table questions, recall@1: dev (n=18) table .72, BM25 .50, page image .83; holdo
 [−0.42, +0.25], no reliable difference. Table vs page image, holdout: −0.33 [−0.58, −0.08].
 Extraction covers 15 of 18 dev table pages. Runs 8fdf453a (dev), 7e6fe034 (holdout).
 
-**Hand-check (plan 1.4):** 20 of the 471 extracted tables, seeded sample, checked against the
-page by Janaki Ram (`data/tables/table_check.json`). Verdicts: 6 correct, 13 minor errors, 1
+**Hand-check (plan 1.4):** I checked 20 of the 471 extracted tables (seeded sample) against the
+page (`data/tables/table_check.json`). Results: 6 correct, 13 minor errors, 1
 wrong. Error types ticked: header row wrong 8, cells merged 6, columns split 2, text garbled 2.
 **9 of the 20 are front or back matter** (tables of contents, lists of figures, an acronym list,
 a reference list) that `find_tables` reads as tables because of dot leaders and column layout.
@@ -148,8 +148,8 @@ Layout chunking is ahead on every retriever and metric; the difference is clear 
 borderline for the other two. The loss with fixed windows is mostly in ranking (recall@1 falls
 more than recall@5) and on figure questions (recall@5 for dense .333 → .190), where a window
 can separate a figure's caption from the text that names it. Fixed-chunk runs 004d8832,
-a24b071d, 844eebc9 (commit 79bf2ec, clean). Not evaluated on the holdout: the choice of
-chunking was made before the holdout was sealed, and this is a comparison, not a tuning step.
+a24b071d, 844eebc9 (commit 79bf2ec, clean). I did not evaluate this on the holdout: I chose
+the chunking before sealing the holdout, and this is a comparison, not a tuning step.
 
 ## 5. Answer quality
 
@@ -162,15 +162,15 @@ chunking was made before the holdout was sealed, and this is a comparison, not a
   - text: text and table chunks from those pages
   - multimodal: the same chunks plus the page images
 - Abstention: the model's own "insufficient" flag. The retrieval-score threshold is off
-  (`FIELDNOTE_MIN_TOP_SCORE` = 0), because it was never tuned.
+  (`FIELDNOTE_MIN_TOP_SCORE` = 0), because I never tuned it.
 - Citations are validated deterministically (section 3).
 
 **Judging:** the automatic matcher is reliable only for bare numbers; it marked many correct
 sentence answers wrong ("The total weight is 3,027 lb and the total moment/1,000 is 131.8"
-against "3,027 lb and 131.8"). Every non-declined answer to the 75 answerable dev questions
-(142 answers) was therefore judged by one reviewer (Janaki Ram) against the gold answer and
-page: correct, partly correct or wrong. Blind: the two modes' answers were shown as A and B
-in a seeded random order (`scripts/answer_review.py`; decisions and the A/B mapping in
+against "3,027 lb and 131.8"). So I judged every non-declined answer to the 75 answerable dev
+questions (142 answers) myself against the gold answer and page: correct, partly correct
+or wrong. Blind: I saw the two modes' answers as A and B in a seeded random
+order (`scripts/answer_review.py`; decisions and the A/B mapping in
 `data/answers_review/answer_judgements.json`).
 
 **Correctness** (share of answerable questions judged correct; a declined answer counts as
@@ -216,11 +216,11 @@ conclusion (figure + table difference +0.32 and +0.28, both intervals above zero
 - **The numeric-support check flags 20% (text) and 27% (multimodal) of answers with numbers**
   (rates from the matcher before b4d4937, which split numbers like 1,882.5 in two).
   In multimodal mode many of these are numbers read from the image, which the text-only check
-  cannot confirm; the check is a warning, not a verdict.
+  cannot confirm; the check is a warning, not a judgement.
 
 **Speed** (RTX 3070 Laptop, after the model is loaded): generation median 2.1 s (text) and
-35 s (multimodal; 4k-token prompts with up to 3 page images). Retrieval and generation were
-run in two phases so the retrieval model and the generator never share the GPU; in the
+35 s (multimodal; 4k-token prompts with up to 3 page images). I ran retrieval and generation
+in two phases so the retrieval model and the generator never share the GPU; in the
 multimodal run the evaluation process still held some GPU memory, which slowed image
 processing (about 160 tokens/s against 770 measured alone).
 
@@ -230,8 +230,8 @@ Runs `answers_search_visual_text_dev_20261208T165552`,
 ### 5.1 Holdout
 
 One pass per mode on the sealed holdout (60 questions, 50 answerable), same setup as dev, run
-2026-12-09 at commit 30f314b. The 97 non-declined answers were judged blind by the same
-reviewer (`data/answers_review/holdout_answer_judgements.json`); scores from
+2026-12-09 at commit 30f314b. I judged the 97 non-declined answers blind, as on dev
+(`data/answers_review/holdout_answer_judgements.json`); scores from
 `scripts/score_judgements.py`, which reproduces the dev table above exactly.
 
 | Questions | n | Text | Multimodal | Difference |
@@ -318,7 +318,7 @@ retrieval process keeps about 350 MB of GPU memory after freeing ColQwen2, so Ol
 of the model on the CPU. Measured on its own (context test, 2026-12-08), a three-image prompt
 takes about 6 s. The local model costs $0 per query beyond electricity.
 
-**Hosted price comparison** (list prices read 2026-12-09 from the providers' pricing pages;
+**Hosted price comparison** (list prices I read on 2026-12-09 from the providers' pricing pages;
 Claude prices from Anthropic's model table of 2026-11-03; standard tier, no batch or cache
 discounts). Token assumptions, rounded up from the measurements above:
 - text-mode answer: 2,500 input, 50 output tokens
@@ -338,12 +338,12 @@ discounts). Token assumptions, rounded up from the measurements above:
 | GPT-6.2 Sol | 2.00 / 10.00 | $5.50 | $12.50 | $17.06 | $2.70 |
 
 - **At small-model prices the whole project costs under $2 in API fees** (captions plus all
-  answer evals); at mid-tier prices about $20. The local generator was chosen because free
+  answer evals); at mid-tier prices about $20. I chose the local generator because free
   tiers had ended or were too small (section 8), not because hosted inference is expensive
   at this scale.
-- These are costs only. None of these hosted models was run on the gold set, so the table
-  says nothing about their answer quality; whether GPT-6 Luna and Mistral Small 4 accept
-  images was not confirmed on their pricing pages.
+- These are costs only. I did not run any of these hosted models on the gold set, so the
+  table says nothing about their answer quality; I could not confirm on their pricing pages
+  whether GPT-6 Luna and Mistral Small 4 accept images.
 - Gemini 3.8 Flash is at an introductory $0.75 / $3.75 until 2026-12-31 (half the prices
   shown).
 
@@ -434,11 +434,11 @@ answer, so again retrieval was not the cause.
   layer, and that layer is noisy ("TEC14NIQUF9 OF WATFR-REF¬)URCES"); the text indexes use it
   as is. Scanned input is therefore handled by flagging and by the image-based indexes, not by
   re-running OCR.
-- **No set of scanned documents (decided 2026-12-09).** The plan asks for at least five
+- **No set of scanned documents (decided 2026-12-09).** My plan asks for at least five
   scanned documents; the corpus has none that is image-only (`docs/corpus_audit.md`). The
   closest are the 195 pages with almost no text layer and the one scan with a noisy OCR
-  layer above. The gap was recorded rather than filled because adding documents now would
-  change a corpus whose gold set and holdout are already sealed. What this leaves untested:
+  layer above. I recorded the gap rather than filling it, because adding documents now
+  would change a corpus whose gold set and holdout are already sealed. What this leaves untested:
   - Covered: the ingestion code path for image-only pages. It flags them (`is_scanned`),
     renders them, and keeps them for page-image and caption retrieval; unit tests run it on a
     synthetic image-only PDF (`tests/test_ingest_pipeline.py`, `tests/test_captions.py`).
@@ -449,10 +449,10 @@ answer, so again retrieval was not the cause.
 
 ## 9. Limitations
 
-- One author drafted every question and one person verified them.
+- One AI assistant (Claude) drafted every question and I verified them.
 - The table index includes front-matter lists that look like tables (9 of 20 sampled).
 - Small type subsets: 18 dev and 12 holdout table questions; intervals are wide.
-- Caption quality: a 30-page seeded sample was marked accurate by one reviewer; in the
+- Caption quality: I marked a 30-page seeded sample accurate, as the only reviewer; in the
   benchmark, table values were summarised rather than transcribed and long charts were cut at
   600 tokens.
 - Holdout retrieval records up to commit 8ac6471 are marked dirty: the runner wrote the access

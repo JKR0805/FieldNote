@@ -1,8 +1,8 @@
 # Parser comparison: PyMuPDF vs Docling (plan task 1.5)
 
-**Decision: PyMuPDF stays the default parser.** Docling reads tables and scanned pages better,
-but it drops all text printed inside figures, which the figure questions depend on, and it is
-about 26 times slower on this machine. Its strengths are partly covered by other parts of the
+**Decision: I'm keeping PyMuPDF as the default parser.** Docling reads tables and scanned pages
+better, but it drops all text printed inside figures, which the figure questions depend on, and
+it is about 26 times slower on my machine. Its strengths are partly covered by other parts of the
 system: page-image retrieval and page captions for tables and scans, and the table index.
 
 ## Method
@@ -14,27 +14,27 @@ system: page-image retrieval and page captions for tables and scans, and the tab
   - 4 pages of the scanned USGS TWRI 3-A13
   - 2 image-only chart pages
 
-  Dev pages only; the holdout was not read. Script: `scripts/parser_compare.py`. The sample
+  Dev pages only; I did not read the holdout. Script: `scripts/parser_compare.py`. The sample
   list is in `data/parser_cmp_record/sample.json`.
 - **Parsers:**
   - PyMuPDF text blocks (`ingest/parse_pymupdf.py`), plus PyMuPDF `find_tables`
     (`ingest/tables_pymupdf.py`).
   - Docling 2.157.0 with its default pipeline (layout model, TableFormer, RapidOCR), run on
-    CPU in a separate environment. Installing it in the main environment would have
+    CPU in a separate environment, because installing it in the main environment would have
     downgraded typer.
-- **Unit:** each page was converted as a one-page PDF.
-- **Judgement:** for each page, one reviewer (Janaki Ram) compared both outputs with the page
-  image on three questions:
+- **Unit:** I converted each page as a one-page PDF.
+- **Judgement:** for each page, I compared both outputs with the page image on three
+  questions:
   - reading order
   - tables
   - missing or garbled text
 
-  Each answer was PyMuPDF better, Docling better, about the same, or not applicable.
-  Decisions are in `data/parser_cmp_record/parser_comparison.json`.
+  I marked each one PyMuPDF better, Docling better, about the same, or not applicable. My
+  decisions are in `data/parser_cmp_record/parser_comparison.json`.
 
 ## Speed
 
-Measured on an RTX 3070 Laptop machine, with both parsers on CPU:
+Measured on my RTX 3070 Laptop machine, with both parsers on CPU:
 
 | | Per page (median) | Whole corpus, 4,739 pages (estimate) |
 |---|---|---|
@@ -57,7 +57,7 @@ By page group:
     separate lines, and on two-list tables it alternates between the columns, so the reader
     cannot tell which list an item belongs to (DOE 1017 v2 p. 99).
   - Tables: Docling better on 2, the same on 6. Of the two dev table pages where `find_tables`
-    found nothing, Docling's table was judged better on DOE 1017 v2 p. 99 and about the same
+    found nothing, I judged Docling's table better on DOE 1017 v2 p. 99 and about the same
     on DOE 1011 v1 p. 114.
 - **Figure pages (8):**
   - PyMuPDF was better on missing text on all 8. Docling replaces each figure with an image
@@ -76,7 +76,7 @@ By page group:
   - Docling's OCR recovers 30–41 characters (a few axis labels). PyMuPDF recovers nothing.
     Neither extracts the chart's content.
 
-## Why PyMuPDF stays
+## Why I'm keeping PyMuPDF
 
 1. **Figure questions need the text inside figures.** 21 of 75 answerable dev questions are
    figure questions, and Docling loses that text on every figure page in the sample.
@@ -90,14 +90,14 @@ By page group:
    - It would change every text chunk, so the BM25, dense and hybrid results already measured
      on the sealed holdout would no longer describe the system.
 
-**Not tried:** a hybrid that keeps PyMuPDF text and adds Docling tables and OCR only for
-table pages and scanned pages. That is the obvious next step if text-only retrieval on tables
+**Not tried yet:** a hybrid that keeps PyMuPDF text and adds Docling tables and OCR only for
+table pages and scanned pages. That is my obvious next step if text-only retrieval on tables
 or scans needs to improve.
 
 ## Limitations
 
-- One reviewer.
+- One reviewer: me.
 - 30 pages.
 - Only 4 scanned pages, all from one document.
-- Docling ran with default settings. Its picture-description and formula options were not
-  enabled, and they might recover some of the figure and formula text.
+- I ran Docling with default settings. I did not enable its picture-description and formula
+  options, which might recover some of the figure and formula text.

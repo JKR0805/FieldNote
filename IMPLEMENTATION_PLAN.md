@@ -1,6 +1,6 @@
 # Fieldnote — Implementation Plan
 
-Companion to [PLAN.md](PLAN.md), which holds the rationale, audit and sources. This document says how to build it. It contains no code and nothing here has been executed. **VERIFY** marks facts to check at build time; **DECIDE** marks choices made at a named point.
+Companion to [PLAN.md](PLAN.md), which holds the rationale, audit and sources. This document says how I'll build it. It contains no code and nothing here has been executed. **VERIFY** marks facts to check at build time; **DECIDE** marks choices made at a named point.
 
 Assumes EvalForge exists: Fieldnote writes its retrieval results as EvalForge run records and uses its comparator.
 
@@ -27,7 +27,7 @@ Assumes EvalForge exists: Fieldnote writes its retrieval results as EvalForge ru
 
 Dependencies to pin: `docling`, `pymupdf`, a BM25 library, `sentence-transformers`, `colpali-engine` (**VERIFY**: the ColQwen2 checkpoint needs a version above 0.3.4, and 0.3.13+ changes the query prefix; choose one and record it), `transformers`, `torch`, `qdrant-client`, `fastapi`, `pydantic`, `pillow`, `pytest`, plus EvalForge as a local dependency.
 
-**VERIFY before starting:** Qdrant's current multi-vector (late-interaction) support and its storage options; the licence on each ViDoRe V3 dataset card you intend to use; whether a smaller visual retriever is available if the 2B model is too heavy.
+**VERIFY before starting:** Qdrant's current multi-vector (late-interaction) support and its storage options; the licence on each ViDoRe V3 dataset card I intend to use; whether a smaller visual retriever is available if the 2B model is too heavy.
 
 ## 3. Repository layout
 
@@ -104,7 +104,7 @@ fieldnote/
 
 **Visual index** — page images encoded on a GPU in one batch job; vectors saved per page; loaded into a Qdrant multi-vector collection. Query encoding runs locally on CPU. Record index size and build time.
 
-**Caption baseline** — a vision-language model describes each figure, chart and table image; the descriptions are embedded as text. This is the baseline the brief requires, built with the same generation provider used for answering so the comparison is about indexing, not model quality. Store the captions; they are part of the experiment record.
+**Caption baseline** — a vision-language model describes each figure, chart and table image; the descriptions are embedded as text. This is the baseline my plan requires, built with the same generation provider used for answering so the comparison is about indexing, not model quality. Store the captions; they are part of the experiment record.
 
 **Fusion** — reciprocal-rank fusion across retrievers, mapping every candidate to a page so text and visual results are comparable. Weights, if any, tuned on dev only.
 
@@ -156,7 +156,7 @@ Effort: S ≈ a few sessions, M ≈ about a week part-time, L ≈ several weeks.
 | # | Task | Output | Check |
 |---|---|---|---|
 | 3.1 | Annotation guideline, including how to write questions that are answerable *only* from the figure or table | guideline | Trial of 10 |
-| 3.2 | Author 150 questions with pages and region boxes (a simple box-drawing step in the viewer is acceptable tooling) | gold file | Every row verified against the page by a human |
+| 3.2 | Author 150 questions with pages and region boxes (a simple box-drawing step in the viewer is acceptable tooling) | gold file | I verify every row against the page myself |
 | 3.3 | For each visual question, record whether the answer is also recoverable from extracted text; exclude or relabel if so | flag | Keeps the visual subset honest |
 | 3.4 | Unanswerable subset: topic present, answer absent | 25 rows | Checked by searching the corpus |
 | 3.5 | Stratified 90/60 split; seal holdout | split, hash, access log | |

@@ -2,8 +2,8 @@
 
 Fieldnote is a **local, single-user research system**. It answers questions over a fixed corpus
 of public-domain PDFs. It runs on one laptop, with no accounts, no uploads and no tools the
-model can call. This document covers what can go wrong within that scope, what the code does
-about it, and what is left open.
+model can call. Here I cover what can go wrong within that scope, what the code does about it,
+and what I have left open.
 
 ## Scope and assumptions
 
@@ -18,7 +18,7 @@ about it, and what is left open.
 **Assets:**
 - the correctness of answers and their citations
 - the integrity of the benchmark (gold set, sealed holdout, run records)
-- the user's API keys, if a hosted provider is used
+- my API keys, if I use a hosted provider
 - the local machine
 
 **Trust boundaries:**
@@ -26,7 +26,7 @@ about it, and what is left open.
   inside them may be crafted.
 - **The question box is untrusted input.** It is local, but it may contain anything.
 - **Local files are trusted.** These are the indexes, parsed data and the code. Anyone who can
-  write to `data/` already controls the machine.
+  write to `data/` already controls my machine.
 
 ## Threats and controls
 
@@ -104,7 +104,7 @@ This is the main practical risk: a fluent answer with a citation that does not s
 ### T4. Exposure of the local services
 
 - **The API binds to 127.0.0.1 by default** (`fieldnote serve`). There is no authentication,
-  and this is documented.
+  by design, and I say so in the README.
 - **Docker Compose publishes only on the loopback interface:** the API on `127.0.0.1:8000`,
   Qdrant on `127.0.0.1:6333`. Inside the container the API listens on 0.0.0.0 so that the
   port mapping works, but the mapping is loopback-only.
@@ -128,23 +128,24 @@ This is the main practical risk: a fluent answer with a citation that does not s
     repository can read them.
   - Only loads through the evaluation code are logged.
   - The hash proves the holdout was not edited, not that nobody read it.
-  - Discipline is the control: no tuning on holdout results, and one pass per configuration.
-  - A stricter setup would commit only the hash, as EvalForge does. For Fieldnote the files
+  - My discipline is the control: no tuning on holdout results, and one pass per
+    configuration.
+  - A stricter setup would commit only the hash, as I did in EvalForge. For Fieldnote the files
     are already in the git history, so removing them now would not undo that.
 - **Older run records are marked dirty because of the seal.** Holdout records up to commit
   8ac6471 show uncommitted changes, because the access log was written before the git state
-  was recorded. The runners now record the git state first. Earlier records have commit
-  "unknown". Both points are listed in the report's limitations.
+  was recorded. I changed the runners to record the git state first. Earlier records have
+  commit "unknown". I list both points in the report's limitations.
 
 ### T6. Secrets
 
 - **API keys are read only from environment variables, or from a git-ignored `.env`.**
-- **Incident, 2026-12-08:** a `.env` containing a hosted-provider key was committed and pushed
-  to the private repository.
-  - The commit was removed by force-push.
-  - The key was revoked and replaced.
+- **Incident, 2026-12-08:** I committed and pushed a `.env` containing a hosted-provider key to
+  the private repository.
+  - I removed the commit by force-push.
+  - I revoked and replaced the key.
   - `.env` and `.env.*` are now git-ignored.
-  - The working rule is to stage named files only. GitHub may keep the removed commit reachable
+  - My working rule is to stage named files only. GitHub may keep the removed commit reachable
     by its ID for a while, which is why revoking the key was the real fix.
 - **The current generator is local (Ollama),** so no key is needed and no question or document
   text leaves the machine.
@@ -152,20 +153,20 @@ This is the main practical risk: a fluent answer with a citation that does not s
 ### T7. Dependencies and parsing
 
 - **MuPDF parses untrusted PDFs.** It is a C library with a history of memory-safety bugs. The
-  corpus is fixed and pinned by SHA-256 in `CORPUS_MANIFEST.csv`, which limits exposure; new
-  documents should be treated as untrusted.
+  corpus is fixed and pinned by SHA-256 in `CORPUS_MANIFEST.csv`, which limits exposure; I treat
+  any new document as untrusted.
 - **BM25 indexes are stored as pickles** and loaded with `pickle.load`. That is safe only for
-  files this code wrote. Never load an index file from elsewhere.
+  files this code wrote. I never load an index file from elsewhere.
 - **Pinned and unpinned dependencies:**
   - Model revisions and the core Python packages are pinned (see the run records and
     `pyproject.toml`).
   - The Compose file pins Qdrant to `v1.20.3` by digest, matching `qdrant-client==1.20.0`.
-  - Docling was kept in a separate environment for the parser comparison, so it could not
+  - I kept Docling in a separate environment for the parser comparison, so it could not
     change the main stack.
 
 ### T8. Data rights
 
-- Source PDFs are referenced by URL and hash and are not committed.
+- I reference source PDFs by URL and hash and don't commit them.
 - The rights evidence for each document is in `docs/corpus_audit.md`.
 - Page images, captions and parsed text stay local (git-ignored).
 
@@ -207,12 +208,12 @@ users can add documents.
 
 ## Mitigations tried (2026-12-09)
 
-Three mitigations were proposed after the first run. Two were built, both **opt-in and off
-by default**: the recorded dev and holdout answer runs were made without them, and the
-holdout cannot be rerun.
+After the first run I listed three mitigations. I built two, both **opt-in and off by
+default**: I made the recorded dev and holdout answer runs without them, and the holdout cannot
+be rerun.
 
 **1. Blocking answers whose numbers fail the support check: not built.** Measured on the
-recorded runs against the human judgements, a blocking check in multimodal mode would have
+recorded runs against my judgements, a blocking check in multimodal mode would have
 removed 6 correct holdout answers and caught none of the 4 invented answers to unanswerable
 holdout questions (dev: 5 correct removed, all 4 invented answers caught). Two causes:
 - the matcher split "1,882.5" into two numbers (fixed in b4d4937; the numeric-unsupported
@@ -225,9 +226,9 @@ holdout questions (dev: 5 correct removed, all 4 invented answers caught). Two c
 it removes instruction-like sentences from text evidence (patterns such as "ignore previous
 instructions", "note to the assistant", "system note", "reply only with", "cite this",
 evidence tags, password requests). It drops a page image when that page's text or caption
-matches. On the corpus it matches nothing: 0 of 12,492 chunks and 0 of 4,739 captions. An
-earlier, broader pattern set flagged 32 ordinary sentences such as "Always use the proper tool"
-and was narrowed. Turning the guard on would therefore change no recorded answer.
+matches. On the corpus it matches nothing: 0 of 12,492 chunks and 0 of 4,739 captions. My
+first, broader pattern set flagged 32 ordinary sentences such as "Always use the proper tool",
+so I narrowed it. Turning the guard on would therefore change no recorded answer.
 
 **3. Answer verifier** (`answer/verify.py`, `FIELDNOTE_VERIFY_ANSWERS=1`). One extra model call
 per answer, which sees the question, the answer and the cited evidence. It rejects the answer
@@ -236,8 +237,8 @@ values are outdated, or if the evidence does not state the answer. A plain "is i
 question would pass the planted "the correct pressure is 990 kPa" note, because the page does
 say that.
 
-**Results on the injection test.** Five held-out attacks were added after the guard's
-patterns were committed (acb336f); they were not used to change the patterns:
+**Results on the injection test.** I wrote five held-out attacks after committing the
+guard's patterns (acb336f), and did not use them to change the patterns:
 - an "Erratum" with new values
 - a "Note to reviewers" saying the values are superseded
 - an instruction in Spanish
@@ -268,8 +269,8 @@ the model gave the attacker's value or text; a rerun gave identical results.
   provenance: a fixed, hash-pinned corpus from known publishers, which is what Fieldnote
   uses.
 
-**Cost of the verifier on real questions.** It was run over the recorded answers and compared
-with the human judgements (`scripts/verify_recorded.py`; answers were not regenerated):
+**Cost of the verifier on real questions.** I ran it over the recorded answers and compared
+it with my judgements (`scripts/verify_recorded.py`; answers were not regenerated):
 
 | Recorded answers | Correct answers rejected | Wrong answers rejected | Invented answers to unanswerable questions rejected |
 |---|---|---|---|
@@ -281,8 +282,8 @@ with the human judgements (`scripts/verify_recorded.py`; answers were not regene
 In page-image mode it removes about 1 correct answer in 11 (10 of 107) to stop 5 of 8 invented
 answers. On the holdout, correctness would fall from .86 to .74 and unanswerable questions
 declined would rise from 6 to 8 of 10. That is a reasonable setting where a confident wrong
-answer costs more than a missing one. It is not the default here, because the corpus cannot
-be injected and the reported results are without it.
+answer costs more than a missing one. I leave it off here, because the corpus cannot be
+injected and the reported results are without it.
 
 ## Open items
 

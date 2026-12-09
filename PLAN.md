@@ -2,7 +2,7 @@
 
 **Skill category:** RAG and retrieval · **Status:** planning only, nothing built or run · **Facts verified:** 2026-11-16 unless stated
 
-Labels: **[F]** sourced fact · **[R]** recommendation · **[A]** assumption or estimate to be measured · **UNVERIFIED** not confirmed from a primary source.
+Labels: **[F]** sourced fact · **[R]** decision · **[A]** assumption or estimate to be measured · **UNVERIFIED** not confirmed from a primary source.
 
 ---
 
@@ -15,7 +15,7 @@ Labels: **[F]** sourced fact · **[R]** recommendation · **[A]** assumption or 
 | Why it matters | A wrong operating limit read from the wrong table row is a safety and cost problem; the answer must point at the page region it came from, or abstain. |
 | What it proves | Layout-aware ingestion, hybrid and late-interaction visual retrieval, fusion, citation validation, abstention, and a per-modality evaluation. |
 | Differentiator | A controlled comparison of **caption-only indexing versus direct page-image retrieval** on human-written visual-evidence questions, with region-level citations checked programmatically. |
-| **Verdict** | **GO WITH SCOPE REDUCTION** — 30–40 public-domain documents, one visual retriever, a thin evidence viewer, and ViDoRe V3 replacing DocVQA as the secondary benchmark. |
+| **Decision** | **Go, with reduced scope:** 30–40 public-domain documents, one visual retriever, a thin evidence viewer, and ViDoRe V3 replacing DocVQA as the secondary benchmark. |
 
 ## B. Market and competitor assessment
 
@@ -27,7 +27,7 @@ Labels: **[F]** sourced fact · **[R]** recommendation · **[A]** assumption or 
 | MinerU, marker | Capable parsers; reported as AGPL-3.0 and GPL-3.0 respectively — **UNVERIFIED**. | Avoid unless the licence is confirmed compatible with the repository's licence. |
 | Hosted "chat with PDF" products and vendor RAG stacks | Upload-and-ask with citations. | The chat UI is a commodity. Do not spend time on it. |
 
-**Portfolio gap:** not a new method. The defensible contribution is an honest, reproducible measurement on a self-curated technical corpus of *when* visual retrieval beats OCR/caption pipelines, at what storage and latency cost, with abstention and citation correctness measured rather than asserted.
+**What I add:** not a new method. My contribution is an honest, reproducible measurement on a self-curated technical corpus of *when* visual retrieval beats OCR/caption pipelines, at what storage and latency cost, with abstention and citation correctness measured rather than asserted.
 
 ## C. Dataset and benchmark audit
 
@@ -42,9 +42,9 @@ Works prepared by US federal employees as part of their duties are not subject t
 
 **Secondary benchmark — ViDoRe V3 public English subset [R].** The authors state the public datasets are released under a commercially permissive licence and host them at `huggingface.co/vidore` [F]. The exact licence per dataset is **UNVERIFIED**: read each dataset card and pin its revision before use. It is suitable only as an external sanity check on the retrieval stack; a subset run is not a leaderboard result.
 
-**DocVQA — demoted to optional [R].** The official page confirms 50K questions over 12K images, sourced from the UCSF Industry Documents Library, downloadable through the RRC portal, and **states no licence** [F]. Community mirrors disagree (MIT on one, Apache 2.0 cited elsewhere) and one warns that UCSF access conditions apply separately [F]. It is also single-page QA over industry documents, a poor match for multi-page technical retrieval. Use only if the portal terms are read and recorded.
+**DocVQA — demoted to optional [R].** The official page confirms 50K questions over 12K images, sourced from the UCSF Industry Documents Library, downloadable through the RRC portal, and **states no licence** [F]. Community mirrors disagree (MIT on one, Apache 2.0 cited elsewhere) and one warns that UCSF access conditions apply separately [F]. It is also single-page QA over industry documents, a poor match for multi-page technical retrieval. I'd use it only after reading and recording the portal terms.
 
-**Custom gold set [R]:** 150 questions — 45 text, 30 table, 35 figure/diagram/chart, 15 multi-page, 25 unanswerable (including near-miss questions whose answer is absent but whose topic is present). Split 90 dev / 60 sealed holdout, stratified. Each row: question, answer, document, page(s), region box, modality, rationale, author. LLM drafts may be used as candidates only; every kept row is verified by a human against the page. With ~35 visual questions, a 95% interval on a proportion is roughly ±17 points [calculation: 1.96·√(0.25/35)], so only large differences will be claimable.
+**Custom gold set [R]:** 150 questions — 45 text, 30 table, 35 figure/diagram/chart, 15 multi-page, 25 unanswerable (including near-miss questions whose answer is absent but whose topic is present). Split 90 dev / 60 sealed holdout, stratified. Each row: question, answer, document, page(s), region box, modality, rationale, author. I may use LLM drafts as candidates only; I verify every kept row against the page myself. With ~35 visual questions, a 95% interval on a proportion is roughly ±17 points [calculation: 1.96·√(0.25/35)], so only large differences will be claimable.
 
 ## D. Feasibility and resources
 
@@ -123,7 +123,7 @@ query ─> [BM25 ‖ dense ‖ visual] ─> fusion (RRF) ─> rerank (optional) 
 | Page-level vs crop-level visual index | Recall on small-detail questions |
 
 - **Answer metrics:** exact/normalised match for numeric and short answers (deterministic); citation correctness (cited page is a gold page; region overlap where boxes exist); unsupported-claim rate on a human-read sample; abstention precision and recall on the unanswerable subset.
-- **Judge policy:** deterministic metrics first. If an LLM judge is used for free-text correctness, calibrate on 50 human-labelled answers and report agreement.
+- **Judge policy:** deterministic metrics first. If I use an LLM judge for free-text correctness, I calibrate it on 50 human-labelled answers and report agreement.
 - **Statistics:** paired bootstrap on per-question outcomes; report intervals; no claims on differences inside the interval.
 - **Operations:** p50/p95 latency per stage with hardware and concurrency stated, index build time, storage, cost per query. No latency target is set until the baseline is measured.
 - **Failure taxonomy:** parse loss, retrieval miss, wrong region of right page, fusion demotion, misread value, unsupported synthesis, false abstention, missed abstention.
@@ -139,15 +139,15 @@ query ─> [BM25 ‖ dense ‖ visual] ─> fusion (RRF) ─> rerank (optional) 
 | Hallucinated citations | Validator rejects unknown IDs | Abstain |
 | Scope creep into a product | Non-goals | — |
 
-## I. Hiring-manager assessment
+## I. What this project shows
 
 - **Demonstrates:** retrieval engineering across modalities, evaluation design, grounded generation.
-- **Unimpressive if:** images are captioned and embedded as text with no visual baseline; ten hand-tried questions; citations that are not validated.
-- **Hard questions:** Why late interaction rather than a single image vector? What does MaxSim cost in storage and how did you reduce it? Where did visual retrieval lose to BM25 and why? How do you decide to abstain, and what is the false-abstention cost? How do you know the holdout was not tuned on?
+- **Weak if:** images are captioned and embedded as text with no visual baseline; ten hand-tried questions; citations that are not validated.
+- **Questions I need to answer:** Why late interaction rather than a single image vector? What does MaxSim cost in storage, and how did I reduce it? Where did visual retrieval lose to BM25, and why? How do I decide to abstain, and what is the false-abstention cost? How do I show the holdout was not tuned on?
 - **Evidence:** corpus manifest, gold set with regions, per-modality tables, failure gallery with page crops.
 - **Claims needing experiments first:** any statement that multimodal retrieval "improves" anything.
 
-## J. Recommendation
+## J. Decision
 
 - **MVP:** 30–40 audited federal documents, text + table + page-image retrieval, caption baseline, cited answers with abstention.
 - **Deferred:** reranker tuning, quantisation, DocVQA, UI polish.
@@ -155,7 +155,7 @@ query ─> [BM25 ‖ dense ‖ visual] ─> fusion (RRF) ─> rerank (optional) 
 - **Architecture:** Docling + BM25 + small dense model + ColQwen2-class visual index in Qdrant, RRF fusion; rejected pgvector-only storage and caption-only "multimodal".
 - **Primary metric:** evidence-page recall@5 on visual-evidence questions, page-image versus caption-only.
 - **Main blocker:** gold-set annotation time, then GPU access for one indexing pass.
-- **Why worth it:** it is the most demonstrable of the six and the comparison it makes is one most RAG portfolios skip.
+- **Why I'm building it:** it is the most demonstrable of my six projects, and it makes a comparison most RAG portfolios skip.
 
 ## Sources
 
