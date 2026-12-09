@@ -213,7 +213,8 @@ conclusion (figure + table difference +0.32 and +0.28, both intervals above zero
   (for example a best-rate-of-climb speed for a helicopter not in the corpus, g036; an
   O-360 power rating, g090). Citation validation does not catch these: the cited pages exist,
   they just do not contain the answer.
-- **The numeric-support check flags 20% (text) and 27% (multimodal) of answers with numbers.**
+- **The numeric-support check flags 20% (text) and 27% (multimodal) of answers with numbers**
+  (rates from the matcher before b4d4937, which split numbers like 1,882.5 in two).
   In multimodal mode many of these are numbers read from the image, which the text-only check
   cannot confirm; the check is a warning, not a verdict.
 
@@ -470,7 +471,7 @@ answer, so again retrieval was not the cause.
 | Chunking comparison | done (section 4.5) |
 | `parser_comparison.md` (plan 1.5; Docling vs PyMuPDF on 30 pages) | done: PyMuPDF kept |
 | 20 extracted tables checked by hand (plan 1.4) | done (section 4.3) |
-| `threat_model.md` | done, including the end-to-end injection test (6 of 20 attacks obeyed; see the threat model) |
+| `threat_model.md` | done, including the end-to-end injection test and two opt-in mitigations (guard, verifier) measured; neither stops attacks written as document content |
 | Storage footprint, per-stage latency, cost table | done (section 6) |
 | Failure gallery | done (section 7) |
 | `notebooks/visual_index_job.ipynb` | written (BUILD_SPEC section 10); input archive and loading dry-run checked locally; not run on a hosted GPU (the real export ran on the local 3070) |
