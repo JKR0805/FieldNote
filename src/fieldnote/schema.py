@@ -163,7 +163,12 @@ class QueryResponse(_M):
     answer: str
     abstained: bool
     abstain_reason: Literal[
-        "", "low_retrieval_score", "model_insufficient", "no_valid_citation", "generation_error"
+        "",
+        "low_retrieval_score",
+        "model_insufficient",
+        "no_valid_citation",
+        "generation_error",
+        "verifier_rejected",
     ]
     citations: list[Citation]
     retrieved: dict[str, list[Candidate]]
@@ -171,3 +176,5 @@ class QueryResponse(_M):
     tokens: dict[str, int]
     model_id: str
     numeric_supported: bool | None = None
+    guard_log: list[str] = []  # what the opt-in injection guard removed, if it ran
+    verifier: dict[str, bool | None] | None = None  # the opt-in verifier's flags, if it ran

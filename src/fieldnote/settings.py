@@ -15,6 +15,8 @@ class Settings:
     sufficiency_mode: Literal["score", "model", "both"]
     min_interval_s: float = 0.0
     gen_num_ctx: int | None = None
+    injection_guard: bool = False
+    verify_answers: bool = False
 
 
 def load_settings() -> Settings:
@@ -32,4 +34,10 @@ def load_settings() -> Settings:
         gen_num_ctx=int(os.environ["FIELDNOTE_GEN_NUM_CTX"])
         if os.environ.get("FIELDNOTE_GEN_NUM_CTX")
         else None,
+        injection_guard=_flag("FIELDNOTE_INJECTION_GUARD"),
+        verify_answers=_flag("FIELDNOTE_VERIFY_ANSWERS"),
     )
+
+
+def _flag(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in ("1", "true", "yes", "on")

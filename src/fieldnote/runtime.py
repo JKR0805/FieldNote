@@ -77,8 +77,18 @@ def build_runtime(
             searchers[name] = CaptionIndex(client, SentenceTransformerEncoder())
             counts[name] = qdrant_store.count(client, "caption_dense")
     reranker = PageReranker(CrossEncoderScorer(), store) if search_cfg.rerank else None
+    guard = None
+    if s.injection_guard:
+        from fieldnote.answer.guard import InjectionGuard, load_captions
+
+        guard = InjectionGuard(load_captions(paths.index_dir() / "page_captions.jsonl"))
     deps = AnswerDeps(
-        searchers, store, LiteLLMProvider(s.gen_model, num_ctx=s.gen_num_ctx), reranker
+        searchers,
+        store,
+        LiteLLMProvider(s.gen_model, num_ctx=s.gen_num_ctx),
+        reranker,
+        guard=guard,
+        verify_answers=s.verify_answers,
     )
     manifest = load_manifest(manifest_path) if Path(manifest_path).exists() else []
     return Runtime(
