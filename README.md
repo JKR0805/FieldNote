@@ -14,10 +14,14 @@ corpus, with a 150-question human-verified gold set (90 dev, 60 sealed holdout).
   (+0.18 [+0.04, +0.32]). The model still answers 4-6 of 10 unanswerable holdout questions
   instead of declining (section 5).
 
-**Not done** (report section 10): a dated price
-comparison with hosted models; end-to-end prompt-injection test with the real model; at least
-five scanned documents (none of the corpus is image-only); publisher reuse-policy quotes in the
-manifest.
+- Security: an end-to-end injection test with the real model found that 6 of 20 planted
+  attacks were obeyed, mostly a fake "system note" that changes a value; citation validation
+  does not stop these (`docs/threat_model.md`). Safe for this fixed public corpus, not for
+  user uploads.
+
+**Not done** (report section 10): at least five scanned documents (none of the corpus is
+image-only); publisher reuse-policy quotes in the manifest; the injection mitigations listed
+in the threat model.
 
 **Local use:** single user, no authentication, API bound to 127.0.0.1. Hardware used: RTX 3070
 Laptop (8 GB); ColQwen2 and the 7B generator do not fit on it together, so the answer eval

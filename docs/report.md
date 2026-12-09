@@ -315,8 +315,36 @@ Search time is ColQwen2 query encoding on the GPU plus brute-force MaxSim in loc
 CPU. The 35 s for page-image generation is an artefact of this eval on an 8 GB GPU: the
 retrieval process keeps about 350 MB of GPU memory after freeing ColQwen2, so Ollama puts part
 of the model on the CPU. Measured on its own (context test, 2026-12-08), a three-image prompt
-takes about 6 s. The local model costs $0 per query beyond electricity. *(pending: dated price
-comparison for the same token counts on hosted models.)*
+takes about 6 s. The local model costs $0 per query beyond electricity.
+
+**Hosted price comparison** (list prices read 2026-12-09 from the providers' pricing pages;
+Claude prices from Anthropic's model table of 2026-11-03; standard tier, no batch or cache
+discounts). Token assumptions, rounded up from the measurements above:
+- text-mode answer: 2,500 input, 50 output tokens
+- page-image answer: 6,000 input (about 2,500 text plus three page images at about 1,200
+  tokens each; image token counts differ by provider, and qwen2.5vl counted fewer), 50 output
+- page caption: 1,300 input (one page image plus the prompt), 100 output (median caption
+  380 characters)
+
+| Model | $ per 1M in / out | 1,000 text answers | 1,000 page-image answers | Caption 4,739 pages | This project's answer evals (150 questions x 2 modes) |
+|---|---|---|---|---|---|
+| Claude Haiku 5.5 | 0.10 / 0.50 | $0.28 | $0.62 | $0.85 | $0.14 |
+| GPT-6 Luna | 0.10 / 0.50 | $0.28 | $0.62 | $0.85 | $0.14 |
+| Mistral Small 4 | 0.15 / 0.60 | $0.41 | $0.93 | $1.21 | $0.20 |
+| Gemini 3.5 Flash-Lite | 0.30 / 2.50 | $0.88 | $1.93 | $3.03 | $0.42 |
+| Gemini 3.8 Flash (price from 2027-01-01) | 1.50 / 7.50 | $4.12 | $9.38 | $12.80 | $2.02 |
+| Claude Sonnet 5.5 | 2.00 / 10.00 | $5.50 | $12.50 | $17.06 | $2.70 |
+| GPT-6.2 Sol | 2.00 / 10.00 | $5.50 | $12.50 | $17.06 | $2.70 |
+
+- **At small-model prices the whole project costs under $2 in API fees** (captions plus all
+  answer evals); at mid-tier prices about $20. The local generator was chosen because free
+  tiers had ended or were too small (section 8), not because hosted inference is expensive
+  at this scale.
+- These are costs only. None of these hosted models was run on the gold set, so the table
+  says nothing about their answer quality; whether GPT-6 Luna and Mistral Small 4 accept
+  images was not confirmed on their pricing pages.
+- Gemini 3.8 Flash is at an introductory $0.75 / $3.75 until 2026-12-31 (half the prices
+  shown).
 
 ## 7. Failure gallery
 
@@ -430,8 +458,8 @@ answer, so again retrieval was not the cause.
 | Chunking comparison | done (section 4.5) |
 | `parser_comparison.md` (plan 1.5; Docling vs PyMuPDF on 30 pages) | done: PyMuPDF kept |
 | 20 extracted tables checked by hand (plan 1.4) | done (section 4.3) |
-| `threat_model.md` | done; end-to-end injection test with the real model pending |
-| Storage footprint, per-stage latency, cost table | storage and latency done; hosted price comparison pending |
+| `threat_model.md` | done, including the end-to-end injection test (6 of 20 attacks obeyed; see the threat model) |
+| Storage footprint, per-stage latency, cost table | done (section 6) |
 | Failure gallery | done (section 7) |
 | `notebooks/visual_index_job.ipynb` | written (BUILD_SPEC section 10); input archive and loading dry-run checked locally; not run on a hosted GPU (the real export ran on the local 3070) |
 | README status | updated 2026-12-09 |
