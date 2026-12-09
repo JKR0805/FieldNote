@@ -225,11 +225,18 @@ Manifest hash · parser and version · DPI · chunking config · model IDs and r
 
 ## 10. Definition of done
 
-- [ ] Manifest with rights evidence for every document
-- [ ] Ingestion handles born-digital and scanned PDFs and reports failures
-- [ ] Text, table, visual and caption retrieval each evaluable alone
-- [ ] 150 human-verified questions, holdout sealed
-- [ ] Caption-only versus page-image comparison on visual questions, with intervals
-- [ ] Citations validated in code; abstention measured on unanswerable questions
-- [ ] Latency, storage and cost reported with hardware
-- [ ] Report with failure gallery and limitations
+State as of 2026-12-09:
+
+- [ ] Manifest with rights evidence for every document. Partly met: every document has
+  text-scan evidence and a rights basis; 22 of 32 (DOE, NASA, NIST) also quote the publisher's
+  reuse policy. The FAA and USGS policy pages refused automated fetching, so their 10 documents
+  have no policy quote yet (`docs/corpus_audit.md`).
+- [x] Ingestion handles born-digital and scanned PDFs and reports failures (per-page and
+  per-document status in the ingest report; the scanned path is unit-tested only, because the
+  corpus has no scanned documents: report section 8)
+- [x] Text, table, visual and caption retrieval each evaluable alone (`configs/search_*.yaml`)
+- [x] 150 human-verified questions, holdout sealed (2026-12-06, `data/gold/holdout.sha256`)
+- [x] Caption-only versus page-image comparison on visual questions, with intervals (report 4.4)
+- [x] Citations validated in code; abstention measured on unanswerable questions (report 5)
+- [x] Latency, storage and cost reported with hardware (report 6)
+- [x] Report with failure gallery and limitations (report 7 and 9)

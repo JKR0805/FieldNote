@@ -477,4 +477,4 @@ answer, so again retrieval was not the cause.
 | `notebooks/visual_index_job.ipynb` | written (BUILD_SPEC section 10); input archive and loading dry-run checked locally; not run on a hosted GPU (the real export ran on the local 3070) |
 | README status | updated 2026-12-09 |
 | At least five scanned documents (plan) | not met; recorded as a deviation (section 8) |
-| Publisher reuse-policy quotes as `rights_evidence` | not done (`docs/corpus_audit.md`) |
+| Publisher reuse-policy quotes as `rights_evidence` | done for DOE, NASA, NIST (22 of 32 documents, 2026-12-09); FAA and USGS pages refused automated fetching, so their 10 documents are still open (`docs/corpus_audit.md`) |

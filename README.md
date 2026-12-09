@@ -26,7 +26,8 @@ holdout).
 **Deviations** (report section 8) include: no scanned documents in the corpus (my plan
 asked for five; the scanned-page code path is unit-tested only).
 
-**Not done** (report section 10): publisher reuse-policy quotes in the manifest.
+**Not done** (report section 10): FAA and USGS reuse-policy quotes in the manifest (DOE, NASA
+and NIST are quoted; the FAA and USGS pages refused automated fetching).
 
 **Local use:** single user, no authentication, API bound to 127.0.0.1. I ran everything on an
 RTX 3070 Laptop GPU (8 GB); ColQwen2 and the 7B generator do not fit on it together, so the answer eval

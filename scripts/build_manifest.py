@@ -215,6 +215,57 @@ for num, (name, nvol, date) in DOE_TITLES.items():
             f"DOE-HDBK-{num}/{v}: DOE Fundamentals Handbook, {name}, Volume {v} of {nvol}", date
         )
 
+# Publisher reuse-policy statements, quoted from the agency pages (fetched 2026-12-09 by an
+# automated fetch; wording to be checked against the live page before any redistribution).
+# FAA (faa.gov/web_policies answered 403) and USGS (usgs.gov copyrights-and-credits returned an
+# empty 202) could not be fetched, so they have no entry yet.
+POLICY_FETCHED = "2026-12-09"
+PUBLISHER_POLICY = {
+    "DOE": (
+        "https://www.energy.gov/about-us/web-policies (last updated 2018-01-26)",
+        (
+            "'Government information at DOE websites is in the public domain.' 'Public domain "
+            "information may be freely distributed and copied' (acknowledgement of DOE requested). "
+            "Caveat: material contributed or licensed by others 'may be protected by U.S. and "
+            "foreign copyright laws'; 'Please note that some images on our site may have been "
+            "obtained from other organizations.'"
+        ),
+    ),
+    "NASA": (
+        (
+            "https://www.nasa.gov/nasa-brand-center/images-and-media/ (last updated 2026-10-27); "
+            "standards.nasa.gov states no reuse terms, only 'Public Users may access NASA and Center "
+            "Technical Standards authorized for public release'"
+        ),
+        (
+            "NASA content 'generally are not subject to copyright in the United States'; 'NASA should "
+            "be acknowledged as the source of the material'; caveat: 'NASA occasionally uses "
+            "copyright-protected material of third parties with permission on its website.' The page "
+            "covers images "
+            "and media, not technical documents by name."
+        ),
+    ),
+    "NIST": (
+        (
+            "https://www.nist.gov/open/copyright-fair-use-and-licensing-statements-srd-data-software-"
+            "and-technical-series-publications (updated 2026-11-05)"
+        ),
+        (
+            "'Works authored by NIST employees are not subject to Copyright protection within the "
+            "United States; foreign rights are reserved.' Caveat: 'Some works published by NIST may "
+            "have been written by third parties and may be subject to copyright protection.'"
+        ),
+    ),
+}
+
+
+def evidence_with_policy(evidence: str, publisher: str) -> str:
+    if publisher not in PUBLISHER_POLICY:
+        return evidence
+    url, quote = PUBLISHER_POLICY[publisher]
+    return f"{evidence} Publisher policy ({url}; fetched {POLICY_FETCHED}): {quote}"
+
+
 FIELDS = [
     "doc_id",
     "title",
@@ -253,7 +304,7 @@ def main() -> int:
                 "sha256": a["sha256"],
                 "pages": a["pages"],
                 "rights_basis": d["basis"],
-                "rights_evidence": d["evidence"],
+                "rights_evidence": evidence_with_policy(d["evidence"], a["publisher"]),
                 "third_party_content": d["third_party"],
                 "redistributable": d["redistributable"],
             }
