@@ -78,7 +78,10 @@ def load_captions(path: str | Path) -> dict[tuple[str, int], str]:
     return out
 
 
-_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
+# Sentences. A single newline is a PDF line wrap (often mid-sentence) and is joined first;
+# a blank line still separates.
+_SPLIT = re.compile(r"(?<=[.!?])\s+|\n{2,}")
+_WRAP = re.compile(r"(?<!\n)\n(?!\n)")
 
 
 def matches(text: str) -> list[str]:
@@ -90,7 +93,7 @@ def strip_instructions(text: str) -> tuple[str, list[str]]:
     """Remove instruction-like sentences. Returns the cleaned text and the removed sentences."""
     kept: list[str] = []
     removed: list[str] = []
-    for sent in _SPLIT.split(text):
+    for sent in _SPLIT.split(_WRAP.sub(" ", text)):
         (removed if matches(sent) else kept).append(sent)
     return " ".join(s for s in kept if s.strip()), removed
 
